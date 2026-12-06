@@ -20,8 +20,8 @@
 #   archived:        informational only (v12, CR-022): true when the GitHub
 #                    repo is archived; the reconciler does not read this key
 
-register_version: 12
-snapshot_date: '2026-11-12'
+register_version: 13
+snapshot_date: '2026-12-06'
 ratified_by: CR-013
 
 catalogs:
@@ -60,7 +60,7 @@ catalogs:
       recorded in the repo's ingestion/manifest.yaml.
   - repo: dea-catalog-api-contracts
     foundation: kit landed 2026-11-02 (APC-CAT-01; waves 2-3 of the advancement programme)
-    entities: [dea:IntegrationInterface, dea:API]
+    entities: [dea:API]
     state: populated
     canonical_count: 627
     ratified: '2026-10-30'
@@ -79,9 +79,9 @@ catalogs:
       this repo predates or postdates the hyphen-form layout; verify its index counts
       against its record files before trusting state. Index refresh is the owner's call.
     notes: 'Owner-active CR-IS-CAT-02 series; records present; index refresh pending owner.'
-    entities: [dea:InformationSystemComponent, dea:ApplicationComponent, dea:InfrastructureComponent, dea:IntegrationComponent]
-    state: skeleton
-    canonical_count: 0
+    entities: [dea:InformationSystemComponent, dea:ApplicationComponent, dea:IntegrationComponent]
+    state: populated
+    canonical_count: 884
     ratified: '2026-10-30'
   - repo: dea-catalog-blueprints
     index: bespoke
@@ -289,9 +289,9 @@ catalogs:
       CR-IM-CAT-01). The conceptual/logical-blueprint entity of the information family;
       population is evidence-gated (CR-IM-CAT-02 plan).
   - repo: dea-catalog-information-system-services
-    entities: []
-    state: skeleton
-    canonical_count: 0
+    entities: [dea:InformationSystemService]
+    state: populated
+    canonical_count: 623
     ratified: '2026-11-12'
     notes: >-
       Registered 2026-11-12 (register v12; CR-022), scope broadened per CR-022.
@@ -301,7 +301,7 @@ catalogs:
       allocation recorded here yet (metamodel prose names this repo; its
       catalog_repo pointer is null).
   - repo: dea-catalog-infrastructure-components
-    entities: []
+    entities: [dea:InfrastructureComponent]
     state: skeleton
     canonical_count: 0
     ratified: '2026-11-12'
@@ -331,9 +331,9 @@ catalogs:
       ingestion/manifest.yaml.
     foundation: kit landed 2026-11-02 (INR-CAT-01; wave 4 creation; evidence-only population plan in its FOUNDATIONS)
   - repo: dea-catalog-integration-interfaces
-    entities: []
-    state: skeleton
-    canonical_count: 0
+    entities: [dea:IntegrationInterface]
+    state: populated
+    canonical_count: 627
     ratified: '2026-11-12'
     notes: >-
       Registered 2026-11-12 (register v12; CR-022), scope broadened per CR-022.
@@ -361,8 +361,8 @@ catalogs:
   - repo: dea-catalog-journey-touchpoints
     foundation: kit landed 2026-11-02 (JTP-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:JourneyTouchpoint]
-    state: skeleton
-    canonical_count: 0
+    state: populated
+    canonical_count: 142
     ratified: '2026-10-30'
   - repo: dea-catalog-knowledge-assets
     entities: [dea:KnowledgeAsset]
@@ -373,7 +373,7 @@ catalogs:
   - repo: dea-catalog-metrics
     entities: [dea:PerformanceMetric]
     state: populated
-    canonical_count: 5
+    canonical_count: 4407
     index: bespoke
     ratified: '2026-10-30'
     notes: >-
@@ -465,13 +465,13 @@ catalogs:
       precedent resolves the finding class.
   - repo: dea-catalog-physical-resources
     entities: [dea:PhysicalResource]
-    state: skeleton
-    canonical_count: 0
+    state: populated
+    canonical_count: 2137
     ratified: '2026-11-02'
     foundation: kit landed 2026-11-02 (PHR-CAT-01; wave 4 creation; evidence-only population plan in its FOUNDATIONS)
   - repo: dea-catalog-platform-services
     foundation: kit landed 2026-11-02 (ISS-CAT-01; waves 2-3 of the advancement programme)
-    entities: [dea:InformationSystemService, dea:PlatformService]
+    entities: [dea:PlatformService]
     state: populated
     canonical_count: 3025
     ratified: '2026-10-30'
@@ -539,7 +539,7 @@ catalogs:
   - repo: dea-catalog-roles
     entities: [dea:Role]
     state: populated
-    canonical_count: 1
+    canonical_count: 1252
     index: bespoke
     ratified: '2026-10-30'
     notes: >-
@@ -557,8 +557,8 @@ catalogs:
   - repo: dea-catalog-skills
     index: bespoke
     entities: [dea:Skill]
-    state: skeleton
-    canonical_count: 0
+    state: populated
+    canonical_count: 742
     ratified: '2026-10-30'
     notes: >-
       Refreshed 2026-11-15 (register v12 amendment; CR-022C): the owner landed a
