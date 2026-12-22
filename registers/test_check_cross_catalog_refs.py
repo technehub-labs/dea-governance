@@ -4,9 +4,12 @@ from pathlib import Path
 import yaml
 from check_cross_catalog_refs import validate
 
-def snapshot(path, lifecycle="active", entity="skills:skill-demo"):
+def snapshot(path, lifecycle="active", entity="skills:skill-demo", admission_state=None):
     path.mkdir(parents=True)
-    (path/"CATALOG.yaml").write_text(yaml.safe_dump({"catalog":{"status":"active","entities":[{"id":entity,"lifecycle_status":lifecycle}]}}))
+    row = {"id": entity, "lifecycle_status": lifecycle}
+    if admission_state is not None:
+        row["state"] = admission_state
+    (path/"CATALOG.yaml").write_text(yaml.safe_dump({"catalog":{"status":"active","entities":[row]}}))
     subprocess.run(["git","init","-q",str(path)],check=True)
     subprocess.run(["git","-C",str(path),"config","user.email","test@example.invalid"],check=True)
     subprocess.run(["git","-C",str(path),"config","user.name","Test"],check=True)
@@ -69,3 +72,18 @@ def test_pin_drift_is_warning_and_preserves_identity(tmp_path):
     r=run(tmp_path,block())
     assert any(x["rule"]=="XREF-004" for x in r["findings"])
     assert r["references"][0]["rooted_identity_preserved"] is True
+
+def test_authoritative_admission_state_takes_precedence_over_record_lifecycle(tmp_path):
+    pin=tmp_path/"pin"; cur=tmp_path/"current"
+    ps=snapshot(pin,"candidate",admission_state="canonical")
+    cs=snapshot(cur,"candidate",admission_state="canonical")
+    portfolio={"catalogs":[{"repo":"dea-catalog-skills","catalog_id":"urn:opendea:catalog:skills"}]}
+    manifest={"catalogs":{"urn:opendea:catalog:skills":{"repository":"technehub-labs/dea-catalog-skills",
+        "pinned":{"version":"1.0.0","commit":ps,"path":str(pin)},
+        "current":{"version":"1.0.0","commit":cs,"path":str(cur)}}}}
+    consumer=tmp_path/"consumer"; consumer.mkdir()
+    b=block(); b["lifecycle_status"]="canonical"
+    (consumer/"artifact.yaml").write_text(yaml.safe_dump({"catalog_ref":b}))
+    mp=tmp_path/"pins.yaml"; mp.write_text(yaml.safe_dump(manifest))
+    report=validate(portfolio,manifest,consumer,mp)
+    assert report["summary"]["errors"]==0
