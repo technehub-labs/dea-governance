@@ -4,9 +4,9 @@ The offline validator in registers/check_cross_catalog_refs.py implements the ma
 
 ## Evaluation model
 
-Inputs are the authoritative portfolio register, a pin manifest, immutable local catalog snapshots, and a consumer repository root. The portfolio maps stable catalog_id values to owning repositories. A catalog identity is not a repository path and survives a repository rename.
+Inputs are the authoritative portfolio register, a pin manifest, immutable local catalog snapshots, and a consumer repository root. The portfolio maps stable catalog_id values to owning repositories. A catalog identity is not a repository path and survives a repository rename. The initial namespace uses explicit urn:opendea:catalog:* identities recorded in the portfolio register; consumers must use the registered value, not construct one from an identifier prefix.
 
-Each manifest entry supplies pinned and current snapshots. Both paths must be Git checkouts whose HEAD matches the full commit SHA. The pinned snapshot establishes historical resolution; the current snapshot assesses continued use only. A later lifecycle or version change produces re-validation findings without rewriting historical resolution or rooted identity.
+Each manifest entry supplies pinned and current snapshots. The CI preparation helper fetches only the full commit SHAs declared in the manifest. The validator itself makes no network requests and verifies that each local Git checkout HEAD matches the declared SHA. The pinned snapshot establishes historical resolution; the current snapshot assesses continued use only. A later lifecycle or version change produces re-validation findings without rewriting historical resolution or rooted identity.
 
 ## Required reference block
 
@@ -37,4 +37,4 @@ python -m pytest -q registers/test_check_cross_catalog_refs.py
 python registers/check_cross_catalog_refs.py --pins path/to/pins.yaml --consumer-root path/to/consumer --report xref-report.json
 ```
 
-The reusable workflow expects the caller to prepare the immutable snapshots and pin manifest. It does not resolve mutable tags or fetch catalog revisions itself.
+The reusable workflow prepares exact snapshots from the manifest before invoking the offline validator. The manifest must be owner-maintained and contain verified full commit SHAs; mutable branch names and unverified tags are rejected.
