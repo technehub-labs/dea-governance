@@ -116,7 +116,7 @@ def validate(portfolio, manifest, consumer: Path, manifest_path: Path):
         if pinned is None:
             f=finding("XREF-001","error","Target absent at immutable pinned revision",source,field,cid,eid)
             findings.append(f); refs.append({**f,"historical_resolution":"unresolved","continued_use_assessment":"not_assessed","revalidation_required":False,"rooted_identity_preserved":False}); continue
-        lifecycle=str(pinned.get("lifecycle_status",pinned.get("state",""))).lower()
+        lifecycle=str(pinned.get("state",pinned.get("lifecycle_status",""))).lower()
         if block["lifecycle_status"].lower()!=lifecycle:
             findings.append(finding("XREF-003","error",f"lifecycle_status mismatch: reference={block['lifecycle_status']} pinned={lifecycle}",source,field,cid,eid))
         if lifecycle in RETIRED:
@@ -128,7 +128,7 @@ def validate(portfolio, manifest, consumer: Path, manifest_path: Path):
             revalidate=True; assessment="target_absent"
             findings.append(finding("XREF-002","warning","Target absent from current catalog; historical resolution remains intact",source,field,cid,eid))
         else:
-            now=str(current.get("lifecycle_status",current.get("state",""))).lower()
+            now=str(current.get("state",current.get("lifecycle_status",""))).lower()
             if now in RETIRED:
                 revalidate=True; assessment=now
                 findings.append(finding("XREF-002","warning",f"Current target is {now}; continued use requires re-validation",source,field,cid,eid))
