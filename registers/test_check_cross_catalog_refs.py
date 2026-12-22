@@ -2,7 +2,7 @@
 import subprocess
 from pathlib import Path
 import yaml
-from check_cross_catalog_refs import validate
+from check_cross_catalog_refs import validate, source_refs
 
 def snapshot(path, lifecycle="active", entity="skills:skill-demo", admission_state=None):
     path.mkdir(parents=True)
@@ -87,3 +87,53 @@ def test_authoritative_admission_state_takes_precedence_over_record_lifecycle(tm
     mp=tmp_path/"pins.yaml"; mp.write_text(yaml.safe_dump(manifest))
     report=validate(portfolio,manifest,consumer,mp)
     assert report["summary"]["errors"]==0
+
+
+def bespoke_snapshot(path, lifecycle="canonical"):
+    path.mkdir(parents=True)
+    (path/"indexes").mkdir()
+    (path/"indexes"/"catalog-index.yaml").write_text(yaml.safe_dump({
+        "registry": {"records": [{"key": "skills:skill-demo", "admission": lifecycle, "lifecycle": "candidate"}]}
+    }))
+    subprocess.run(["git","init","-q",str(path)],check=True)
+    subprocess.run(["git","-C",str(path),"config","user.email","test@example.invalid"],check=True)
+    subprocess.run(["git","-C",str(path),"config","user.name","Test"],check=True)
+    subprocess.run(["git","-C",str(path),"add","."],check=True)
+    subprocess.run(["git","-C",str(path),"commit","-qm","bespoke snapshot"],check=True)
+    return subprocess.check_output(["git","-C",str(path),"rev-parse","HEAD"],text=True).strip()
+
+def test_bespoke_declaration_adapter_resolves_custom_index_and_fields(tmp_path):
+    pin=tmp_path/"pin"; cur=tmp_path/"current"
+    ps=bespoke_snapshot(pin); cs=bespoke_snapshot(cur)
+    portfolio={"catalogs":[{"repo":"dea-catalog-skills","catalog_id":"urn:opendea:catalog:skills"}]}
+    declaration={"path":"indexes/catalog-index.yaml","entities_path":"registry.records",
+                 "id_field":"key","lifecycle_field":"lifecycle","admission_field":"admission"}
+    manifest={"catalogs":{"urn:opendea:catalog:skills":{"repository":"technehub-labs/dea-catalog-skills",
+        "declaration":declaration,
+        "pinned":{"version":"1.0.0","commit":ps,"path":str(pin)},
+        "current":{"version":"1.0.0","commit":cs,"path":str(cur)}}}}
+    consumer=tmp_path/"consumer"; consumer.mkdir()
+    b=block(); b["lifecycle_status"]="canonical"
+    (consumer/"artifact.yaml").write_text(yaml.safe_dump({"catalog_ref":b}))
+    mp=tmp_path/"pins.yaml"; mp.write_text(yaml.safe_dump(manifest))
+    report=validate(portfolio,manifest,consumer,mp)
+    assert report["summary"]["errors"]==0
+    assert report["references"][0]["historical_resolution"]=="resolved"
+
+def test_source_scan_supports_exact_and_glob_exclusions(tmp_path):
+    (tmp_path/"artifact.yaml").write_text(yaml.safe_dump({"catalog_ref":block()}))
+    (tmp_path/"examples").mkdir()
+    (tmp_path/"examples"/"fixture.yaml").write_text(yaml.safe_dump({"catalog_ref":{"invalid":"fixture"}}))
+    (tmp_path/"generated").mkdir()
+    (tmp_path/"generated"/"index.yaml").write_text(yaml.safe_dump({"catalog_ref":{"invalid":"generated"}}))
+    refs=list(source_refs(tmp_path,{"exclude_paths":["artifact.yaml"],"exclude_globs":["examples/*.yaml"]}))
+    assert refs==[]
+
+def test_source_scan_rejects_exclusion_path_escape(tmp_path):
+    (tmp_path/"artifact.yaml").write_text("catalog_ref: {}")
+    try:
+        list(source_refs(tmp_path,{"exclude_paths":["../outside.yaml"]}))
+    except ValueError as exc:
+        assert "stay within consumer root" in str(exc)
+    else:
+        raise AssertionError("path traversal exclusion was accepted")
