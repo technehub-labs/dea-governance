@@ -2,12 +2,31 @@ name: Cross-catalog referential integrity
 on:
   workflow_call:
     inputs:
-      pins_manifest: {description: "Prepared immutable pin manifest path", required: true, type: string}
-      consumer_root: {description: "Consumer repository root", required: false, default: ".", type: string}
-      governance_ref: {description: "dea-governance ref containing validator", required: false, default: main, type: string}
+      pins_manifest:
+        description: Prepared manifest path in the consuming repository
+        required: true
+        type: string
+      consumer_root:
+        description: Consumer repository root
+        required: false
+        default: "."
+        type: string
+      governance_ref:
+        description: dea-governance ref containing validator
+        required: false
+        default: main
+        type: string
   workflow_dispatch:
     inputs:
-      pins_manifest: {description: "Prepared immutable pin manifest path", required: true, type: string}
+      pins_manifest:
+        description: Prepared manifest path in the consuming repository
+        required: true
+        type: string
+      consumer_root:
+        description: Consumer repository root
+        required: false
+        default: "."
+        type: string
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -21,7 +40,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install pyyaml
+      - name: Install validator dependency
+        run: python -m pip install pyyaml
+      - name: Prepare immutable catalog snapshots
+        run: python .dea-governance/registers/prepare_catalog_snapshots.py --pins "${{ inputs.pins_manifest }}"
       - name: Validate references
         run: |
           python .dea-governance/registers/check_cross_catalog_refs.py \
