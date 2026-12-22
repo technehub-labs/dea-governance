@@ -143,6 +143,22 @@ Legacy entities SHALL NOT be bulk-renumbered, deleted, or semantically redefined
 
 Reconciliation SHALL preserve identity and references wherever the underlying entity remains the same. Any required mapping, migration, alias, deprecation, or replacement SHALL be governed by an approved implementation change.
 
+
+### EGV-013: Catalog Reference Block
+
+Any reference from a governed artifact to an entity owned by a different catalog SHALL be represented by an embedded `catalog_ref` block containing exactly five required keys: `catalog`, `pinned_version`, `entity_id`, `lifecycle_status`, and `role`. The keys SHALL carry the canonical target-owning catalog identity, its declared version at the reference baseline, the canonical target identifier, the target's authoritative lifecycle state at that pinned baseline, and the governed semantic purpose of the reference, respectively. No additional keys are permitted in the block.
+
+The `catalog` value SHALL resolve through the authoritative catalog-portfolio register; a repository slug alone is not the catalog identity. The `pinned_version` SHALL resolve reproducibly to an immutable source revision. The `lifecycle_status` SHALL agree with the target's authoritative state in that pinned revision and SHALL NOT be overridden by the consumer. The initial controlled `role` vocabulary is `skill`, `capability`, `process`, `data`, `information`, `interface`, `component`, `guardrail`, `model`, and `assessment`. Changes or extensions to this vocabulary require governed amendment.
+
+**Temporal semantics (identity in time).** A reference block is a historical assertion embedded in the referencing artifact, as of its rooted reference baseline:
+
+1. **Upstream change does not retroactively invalidate the referencing artifact's rooted identity.** A later upstream catalog revision, lifecycle transition, retirement, rename or re-identification SHALL NOT rewrite or retroactively invalidate the identity of an already-rooted referencing artifact. Its original embedded reference remains historically traceable.
+2. **Upstream change triggers re-validation of continued use, not identity breakage.** Later upstream changes SHALL trigger continued-use assessment. CR-024 XREF-002/003/004 findings identify relevant lifecycle or pin-change conditions; they are re-validation signals, not by themselves defects in the historical rooted identity.
+3. **References are one-way and embedded.** The reference block SHALL travel inside the referencing artifact. Owning catalogs SHALL NOT maintain authoritative back-references to consuming artifacts. Consumer discovery is performed by scanning referencing artifacts; no hard dependency link is established in either direction.
+4. **Resolution is as-of-pin; runtimes never resolve catalog references.** Conformance validation SHALL resolve against the immutable revision identified by the pin. A deployed runtime SHALL NOT resolve catalog references or depend on live catalog availability. Upstream changes or outages therefore SHALL NOT, by themselves, affect an already-deployed agent. Runtime security, revocation, deployment and emergency-stop controls remain separate governed mechanisms.
+
+The cross-catalog validator defined by CR-024 SHALL distinguish historical resolution against the pinned revision from subsequent upstream-state observation and continued-use re-validation. A later XREF-002/003/004 finding SHALL NOT be represented as retroactive corruption of the referencing artifact's rooted identity. CR-024 SHALL NOT introduce authoritative catalog back-references or runtime catalog resolution. The five-key contract, role vocabulary, immutable-pin evidence and migration requirements are specified in CR-025.
+
 ## 4. Required Deliverables
 
 Approval of this CR SHALL establish the requirement to produce and maintain:
