@@ -105,3 +105,11 @@ Landing of the OpenDEA entity-system foundation paper in `docs/design/entity-sys
 ### CR-012: Org-Wide General Entity Governance Standard (renumbered from CR-DEA-ID-001)
 
 The org-wide normative CR establishing the 12 EGV-001..012 requirements for entity governance across the `technehub-labs/*` portfolio. 8 deliverables + 6 implementation stages. The standard applies to all OpenDEA foundation models, reference catalogs, schemas, specifications, tooling, validation pipelines, and derived architectural assets. Adoption by individual catalog repos happens through scoped adoption CRs (the `CR-BP-121` series in dea-catalog-processes is the pilot; T7 in the umbrella programme is the cross-repo cascade). No entity, schema, or id changes; the standard is the normative foundation.
+
+
+## 2026-12-22 — CR-024 declaration adapters and scan policy
+
+- Added per-catalogue declaration adapters for non-standard authoritative index files and field layouts, with snapshot-root path containment.
+- Added manifest-governed consumer scan extensions, exact path exclusions and glob exclusions; unsafe absolute and parent-traversal exclusions are rejected.
+- Added unit coverage for bespoke index resolution, authoritative admission-field precedence through adapters, source exclusions and exclusion-path safety.
+- Documented adapter ownership and narrow exclusion policy; extended the example pin manifest.
