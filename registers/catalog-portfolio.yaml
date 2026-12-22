@@ -13,6 +13,7 @@
 #
 # Schema:
 #   repo:            org repository name
+#   catalog_id:      stable canonical identity (independent of repository slug)
 #   entities:        metamodel entity ids allocated to this repo
 #   state:           populated | skeleton | missing   (2026-10-30 audit)
 #   canonical_count: canonical records at audit, -1 when repo missing
@@ -26,11 +27,13 @@ ratified_by: CR-013
 
 catalogs:
   - repo: dea-catalog-actors
+    catalog_id: urn:opendea:catalog:actors
     entities: [dea:Actor]
     state: populated
     canonical_count: 3
     ratified: '2026-10-30'
   - repo: dea-catalog-agent-foundry
+    catalog_id: urn:opendea:catalog:agent-foundry
     entities: []
     state: skeleton
     canonical_count: 0
@@ -47,6 +50,7 @@ catalogs:
       RESOLVED 2026-11-16: the owner directed the flip-public; the repository is
       now public and reconciler R2 verifies it directly.
   - repo: dea-catalog-ai-ml-models
+    catalog_id: urn:opendea:catalog:ai-ml-models
     foundation: kit landed 2026-11-02 (AIM-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:AIMLModel]
     state: populated
@@ -59,6 +63,7 @@ catalogs:
       citations preserved from admission; ids untouched). Corpus provenance
       recorded in the repo's ingestion/manifest.yaml.
   - repo: dea-catalog-api-contracts
+    catalog_id: urn:opendea:catalog:api-contracts
     foundation: kit landed 2026-11-02 (APC-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:API]
     state: populated
@@ -73,6 +78,7 @@ catalogs:
       R5 watch on entities/v1-alpha at 628 entries (below the 800 shard
       trigger).
   - repo: dea-catalog-application-components
+    catalog_id: urn:opendea:catalog:application-components
     index: bespoke
     steward_note: >-
       Possible infer_state misclassification exposure (same family as CR-DEA-BC-61):
@@ -84,6 +90,7 @@ catalogs:
     canonical_count: 884
     ratified: '2026-10-30'
   - repo: dea-catalog-blueprints
+    catalog_id: urn:opendea:catalog:blueprints
     index: bespoke
     notes: 'Owner-active CR-BL series (foundation-only, no records yet).'
     entities: [dea:Blueprint]
@@ -91,6 +98,7 @@ catalogs:
     canonical_count: 0
     ratified: '2026-10-30'
   - repo: dea-catalog-business-capabilities
+    catalog_id: urn:opendea:catalog:business-capabilities
     entities: [dea:BusinessCapability]
     state: populated
     canonical_count: 40
@@ -103,11 +111,13 @@ catalogs:
       corrected dea-catalog-business-capabilities CR-DEA-BC-61). 40 canonical / 3 candidate-state subtrees (closed investigations,
       CR-DEA-BC-68) / 0 retired at the 2026-10-31 standing survey.
   - repo: dea-catalog-business-objects
+    catalog_id: urn:opendea:catalog:business-objects
     entities: [dea:BusinessObject]
     state: populated
     canonical_count: 74
     ratified: '2026-10-30'
   - repo: dea-catalog-business-processes
+    catalog_id: urn:opendea:catalog:business-processes
     entities: [dea:BusinessProcess]
     state: populated
     canonical_count: 3722
@@ -131,6 +141,7 @@ catalogs:
       this repo's record vocabulary). External observers must not read the
       combination as index/files disagreement.
   - repo: dea-catalog-business-services
+    catalog_id: urn:opendea:catalog:business-services
     entities: [dea:BusinessService, dea:SolutionComponent]
     state: populated
     canonical_count: 535
@@ -149,6 +160,7 @@ catalogs:
       canonical through the CR-SVC-004 8-step admission gate; the skeleton
       reading was green only against the lying index.
   - repo: dea-catalog-change-initiatives
+    catalog_id: urn:opendea:catalog:change-initiatives
     foundation: kit landed 2026-11-02 (CHI-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:ChangeInitiative]
     state: populated
@@ -161,6 +173,7 @@ catalogs:
       (provenance ladders completed; published-document evidence citations preserved
       per record). Corpus provenance in the repo's ingestion/manifest.yaml.
   - repo: dea-catalog-concepts
+    catalog_id: urn:opendea:catalog:concepts
     entities: [dea:Concept]
     state: populated
     canonical_count: 29
@@ -168,18 +181,21 @@ catalogs:
     ratified: '2026-10-30'
     notes: 'Correction 2026-11-02: the CR-MET-014 audit under-read this repo as skeleton because it predates the CATALOG.yaml index discipline; it carries 29 canonical records under its bespoke CR-CON series. Index adoption is its own follow-up.'
   - repo: dea-catalog-controls
+    catalog_id: urn:opendea:catalog:controls
     entities: [dea:Control]
     state: populated
     canonical_count: 20
     ratified: '2026-10-30'
     notes: Populated 2026-11-02 (CR-CTL-CAT-02); information-classes resolution active (CR-IC-CAT-11).
   - repo: dea-catalog-data-entities
+    catalog_id: urn:opendea:catalog:data-entities
     entities: [dea:DataEntity]
     state: populated
     canonical_count: 9
     ratified: '2026-10-30'
     notes: Populated 2026-11-02 (CR-DE-CAT-02; kit CR-DE-CAT-01).
   - repo: dea-catalog-data-products
+    catalog_id: urn:opendea:catalog:data-products
     foundation: kit landed 2026-11-02 (DPO-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:DataProduct]
     state: populated
@@ -192,12 +208,14 @@ catalogs:
       citations preserved from admission; ids untouched). Corpus provenance
       recorded in the repo's ingestion/manifest.yaml.
   - repo: dea-catalog-digital-identities
+    catalog_id: urn:opendea:catalog:digital-identities
     foundation: kit landed 2026-11-02 (DID-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:DigitalIdentity]
     state: skeleton
     canonical_count: 0
     ratified: '2026-10-30'
   - repo: dea-catalog-ecosystem-platforms
+    catalog_id: urn:opendea:catalog:ecosystem-platforms
     foundation: kit landed 2026-11-02 (ECP-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:EcosystemPlatform]
     state: populated
@@ -210,6 +228,7 @@ catalogs:
       (provenance ladders completed; published-document evidence citations preserved
       per record). Corpus provenance in the repo's ingestion/manifest.yaml.
   - repo: dea-catalog-event-streams
+    catalog_id: urn:opendea:catalog:event-streams
     foundation: kit landed 2026-11-02 (EVT-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:Event]
     state: populated
@@ -222,6 +241,7 @@ catalogs:
       citations preserved from admission; ids untouched). Corpus provenance
       recorded in the repo's ingestion/manifest.yaml.
   - repo: dea-catalog-experiments
+    catalog_id: urn:opendea:catalog:experiments
     foundation: kit landed 2026-11-02 (EXP-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:Experiment]
     state: populated
@@ -234,6 +254,7 @@ catalogs:
       (provenance ladders completed; published-document evidence citations preserved
       per record). Corpus provenance in the repo's ingestion/manifest.yaml.
   - repo: dea-catalog-financial-resources
+    catalog_id: urn:opendea:catalog:financial-resources
     entities: [dea:FinancialResource]
     state: populated
     canonical_count: 1500
@@ -246,6 +267,7 @@ catalogs:
       per record). Corpus provenance in the repo's ingestion/manifest.yaml.
     foundation: kit landed 2026-11-02 (FR-CAT-01; wave 4 creation; evidence-only population plan in its FOUNDATIONS)
   - repo: dea-catalog-guardrails
+    catalog_id: urn:opendea:catalog:guardrails
     foundation: kit landed 2026-11-02 (GRD-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:Guardrail]
     state: populated
@@ -258,6 +280,7 @@ catalogs:
       citations preserved from admission; ids untouched). Corpus provenance
       recorded in the repo's ingestion/manifest.yaml.
   - repo: dea-catalog-information-assets
+    catalog_id: urn:opendea:catalog:information-assets
     entities: [dea:InformationAsset]
     state: populated
     canonical_count: 25
@@ -273,12 +296,14 @@ catalogs:
       side of dea-catalog-information-classes (CR-IC-CAT-05 D-6); the named
       unblock for the capabilities U-2 realization.information residual.
   - repo: dea-catalog-information-classes
+    catalog_id: urn:opendea:catalog:information-classes
     entities: [dea:InformationClass]
     state: populated
     canonical_count: 8
     ratified: '2026-10-30'
     notes: First mapped-from crosswalks promoted by CR-IC-CAT-10 (2026-10-30).
   - repo: dea-catalog-information-models
+    catalog_id: urn:opendea:catalog:information-models
     entities: [dea:InformationModel]
     state: populated
     canonical_count: 74
@@ -289,6 +314,7 @@ catalogs:
       CR-IM-CAT-01). The conceptual/logical-blueprint entity of the information family;
       population is evidence-gated (CR-IM-CAT-02 plan).
   - repo: dea-catalog-information-system-services
+    catalog_id: urn:opendea:catalog:information-system-services
     entities: [dea:InformationSystemService]
     state: populated
     canonical_count: 623
@@ -301,6 +327,7 @@ catalogs:
       allocation recorded here yet (metamodel prose names this repo; its
       catalog_repo pointer is null).
   - repo: dea-catalog-infrastructure-components
+    catalog_id: urn:opendea:catalog:infrastructure-components
     entities: [dea:InfrastructureComponent]
     state: skeleton
     canonical_count: 0
@@ -317,6 +344,7 @@ catalogs:
       RESOLVED 2026-11-16: the owner directed the flip-public; the repository is
       now public and reconciler R2 verifies it directly.
   - repo: dea-catalog-intangible-resources
+    catalog_id: urn:opendea:catalog:intangible-resources
     entities: [dea:IntangibleResource]
     state: populated
     canonical_count: 740
@@ -331,6 +359,7 @@ catalogs:
       ingestion/manifest.yaml.
     foundation: kit landed 2026-11-02 (INR-CAT-01; wave 4 creation; evidence-only population plan in its FOUNDATIONS)
   - repo: dea-catalog-integration-interfaces
+    catalog_id: urn:opendea:catalog:integration-interfaces
     entities: [dea:IntegrationInterface]
     state: populated
     canonical_count: 627
@@ -347,6 +376,7 @@ catalogs:
       RESOLVED 2026-11-16: the owner directed the flip-public; the repository is
       now public and reconciler R2 verifies it directly.
   - repo: dea-catalog-investment-initiatives
+    catalog_id: urn:opendea:catalog:investment-initiatives
     foundation: kit landed 2026-11-02 (IVI-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:InvestmentInitiative]
     state: populated
@@ -359,18 +389,21 @@ catalogs:
       (provenance ladders completed; published-document evidence citations preserved
       per record). Corpus provenance in the repo's ingestion/manifest.yaml.
   - repo: dea-catalog-journey-touchpoints
+    catalog_id: urn:opendea:catalog:journey-touchpoints
     foundation: kit landed 2026-11-02 (JTP-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:JourneyTouchpoint]
     state: populated
     canonical_count: 142
     ratified: '2026-10-30'
   - repo: dea-catalog-knowledge-assets
+    catalog_id: urn:opendea:catalog:knowledge-assets
     entities: [dea:KnowledgeAsset]
     state: populated
     canonical_count: 8
     ratified: '2026-11-02'
     notes: Created + populated 2026-11-02 (CR-KA-CAT-01/02). Completes the dea:Information family coverage.
   - repo: dea-catalog-metrics
+    catalog_id: urn:opendea:catalog:metrics
     entities: [dea:PerformanceMetric]
     state: populated
     canonical_count: 4407
@@ -390,6 +423,7 @@ catalogs:
       correctly. PerformanceMetric lifecycle 'existing' is thereby vindicated.
 
   - repo: dea-catalog-model-deployments
+    catalog_id: urn:opendea:catalog:model-deployments
     foundation: kit landed 2026-11-02 (MDL-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:ModelDeployment, dea:ModelFeedbackSignal]
     state: populated
@@ -402,6 +436,7 @@ catalogs:
       citations preserved from admission; ids untouched). Corpus provenance
       recorded in the repo's ingestion/manifest.yaml.
   - repo: dea-catalog-ontologies
+    catalog_id: urn:opendea:catalog:ontologies
     entities: []
     state: skeleton
     canonical_count: 0
@@ -416,6 +451,7 @@ catalogs:
       RESOLVED 2026-11-16: the owner directed the flip-public; the repository is
       now public and reconciler R2 verifies it directly.
   - repo: dea-catalog-organizational-units
+    catalog_id: urn:opendea:catalog:organizational-units
     steward_note: >-
       Possible infer_state misclassification exposure (same family as CR-DEA-BC-61):
       this repo predates or postdates the hyphen-form layout; verify its index counts
@@ -432,6 +468,7 @@ catalogs:
     canonical_count: 0
     ratified: '2026-10-30'
   - repo: dea-catalog-patterns
+    catalog_id: urn:opendea:catalog:patterns
     foundation: kit landed 2026-11-02 (PAT-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:ArchitecturePattern, dea:Technology]
     state: populated
@@ -444,6 +481,7 @@ catalogs:
       citations preserved from admission; ids untouched). Corpus provenance
       recorded in the repo's ingestion/manifest.yaml.
   - repo: dea-catalog-permission-probe
+    catalog_id: urn:opendea:catalog:permission-probe
     entities: []
     state: skeleton
     canonical_count: 0
@@ -464,12 +502,14 @@ catalogs:
       workflow gains an org-read PAT — the owner's 2026-11-08 flip-public
       precedent resolves the finding class.
   - repo: dea-catalog-physical-resources
+    catalog_id: urn:opendea:catalog:physical-resources
     entities: [dea:PhysicalResource]
     state: populated
     canonical_count: 2137
     ratified: '2026-11-02'
     foundation: kit landed 2026-11-02 (PHR-CAT-01; wave 4 creation; evidence-only population plan in its FOUNDATIONS)
   - repo: dea-catalog-platform-services
+    catalog_id: urn:opendea:catalog:platform-services
     foundation: kit landed 2026-11-02 (ISS-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:PlatformService]
     state: populated
@@ -496,6 +536,7 @@ catalogs:
       avoid colliding with the owner's CR-ISS-CAT-02 (naming-correction CR
       CR-ISS-CAT-07).
   - repo: dea-catalog-reference-architecture
+    catalog_id: urn:opendea:catalog:reference-architecture
     entities: []
     state: skeleton
     canonical_count: 0
@@ -510,6 +551,7 @@ catalogs:
       RESOLVED 2026-11-16: the owner directed the flip-public; the repository is
       now public and reconciler R2 verifies it directly.
   - repo: dea-catalog-references
+    catalog_id: urn:opendea:catalog:references
     entities: []
     state: skeleton
     canonical_count: 0
@@ -519,12 +561,14 @@ catalogs:
       No catalog layout yet: 'OpenDEA reference registry: IANA media types
       (RFC 6838), IANA URI schemes'. No metamodel entity allocation yet.
   - repo: dea-catalog-regulations
+    catalog_id: urn:opendea:catalog:regulations
     entities: [dea:Regulation]
     state: populated
     canonical_count: 8
     ratified: '2026-10-30'
     notes: Populated 2026-11-02 (CR-REG-CAT-02; the IC jurisdiction anchors).
   - repo: dea-catalog-risk-register
+    catalog_id: urn:opendea:catalog:risk-register
     foundation: kit landed 2026-11-02 (RSK-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:Risk]
     state: populated
@@ -537,6 +581,7 @@ catalogs:
       citations preserved from admission; ids untouched). Corpus provenance
       recorded in the repo's ingestion/manifest.yaml.
   - repo: dea-catalog-roles
+    catalog_id: urn:opendea:catalog:roles
     entities: [dea:Role]
     state: populated
     canonical_count: 1252
@@ -549,12 +594,14 @@ catalogs:
       state computation.
 
   - repo: dea-catalog-signals
+    catalog_id: urn:opendea:catalog:signals
     foundation: kit landed 2026-11-02 (SIG-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:Signal]
     state: skeleton
     canonical_count: 0
     ratified: '2026-10-30'
   - repo: dea-catalog-skills
+    catalog_id: urn:opendea:catalog:skills
     index: bespoke
     entities: [dea:Skill]
     state: populated
@@ -574,6 +621,7 @@ catalogs:
       here (735); topping up is the owner's call through their own pipeline.
       Programme tooling (tools/ingest-kit) remains available for re-targeting.
   - repo: dea-catalog-solution-hub
+    catalog_id: urn:opendea:catalog:solution-hub
     entities: []
     state: skeleton
     canonical_count: 0
@@ -588,6 +636,7 @@ catalogs:
       RESOLVED 2026-11-16: the owner directed the flip-public; the repository is
       now public and reconciler R2 verifies it directly.
   - repo: dea-catalog-stakeholders
+    catalog_id: urn:opendea:catalog:stakeholders
     entities: [dea:Stakeholder]
     state: populated
     canonical_count: 12
@@ -609,6 +658,7 @@ catalogs:
       promoted: dea-architecture-framework CR-AR-FMWK-16 (v0.9.1, PR #35) + dea-metamodel
       CR-MET-021 (PR #210).
   - repo: dea-catalog-strategic-objectives
+    catalog_id: urn:opendea:catalog:strategic-objectives
     foundation: kit landed 2026-11-02 (SO-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:StrategicObjective]
     state: populated
@@ -621,6 +671,7 @@ catalogs:
       (provenance ladders completed; published-document evidence citations preserved
       per record). Corpus provenance in the repo's ingestion/manifest.yaml.
   - repo: dea-catalog-system-functions
+    catalog_id: urn:opendea:catalog:system-functions
     index: bespoke
     steward_note: >-
       Possible infer_state misclassification exposure (same family as CR-DEA-BC-61):
@@ -632,6 +683,7 @@ catalogs:
     canonical_count: 0
     ratified: '2026-10-30'
   - repo: dea-catalog-taxonomy
+    catalog_id: urn:opendea:catalog:taxonomy
     entities: []
     state: skeleton
     canonical_count: 0
@@ -651,6 +703,7 @@ catalogs:
       workflow gains an org-read PAT — the owner's 2026-11-08 flip-public
       precedent resolves the finding class.
   - repo: dea-catalog-technology-radar
+    catalog_id: urn:opendea:catalog:technology-radar
     foundation: kit landed 2026-11-02 (TRD-CAT-01; waves 2-3 of the advancement programme)
     entities: [dea:TechnologyRadarEntry]
     state: populated
@@ -663,6 +716,7 @@ catalogs:
       citations preserved from admission; ids untouched). Corpus provenance
       recorded in the repo's ingestion/manifest.yaml.
   - repo: dea-catalog-tenets
+    catalog_id: urn:opendea:catalog:tenets
     entities: [dea:Tenet]
     state: skeleton
     canonical_count: 0
@@ -689,6 +743,7 @@ catalogs:
       pass). Landing the owner-rewrite branch as a PR would re-validate the
       promotion honestly.
   - repo: dea-catalog-value-streams
+    catalog_id: urn:opendea:catalog:value-streams
     entities: [dea:ValueStream]
     state: populated
     canonical_count: 111
