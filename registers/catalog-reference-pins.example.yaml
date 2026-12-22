@@ -1,5 +1,5 @@
-# The caller prepares these Git checkouts before invoking the reusable workflow.
-# Paths are relative to this manifest. Each checkout HEAD must equal its commit.
+# Each commit is a full immutable Git SHA. CI checks out each exact commit
+# into the path relative to this manifest before running the offline validator.
 catalogs:
   urn:opendea:catalog:skills:
     repository: technehub-labs/dea-catalog-skills
