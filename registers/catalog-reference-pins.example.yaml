@@ -1,0 +1,13 @@
+# The caller prepares these Git checkouts before invoking the reusable workflow.
+# Paths are relative to this manifest. Each checkout HEAD must equal its commit.
+catalogs:
+  urn:opendea:catalog:skills:
+    repository: technehub-labs/dea-catalog-skills
+    pinned:
+      version: "1.0.0"
+      commit: "0123456789abcdef0123456789abcdef01234567"
+      path: snapshots/skills-pinned
+    current:
+      version: "1.1.0"
+      commit: "89abcdef0123456789abcdef0123456789abcdef"
+      path: snapshots/skills-current
