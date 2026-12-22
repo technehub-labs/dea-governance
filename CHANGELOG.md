@@ -4,6 +4,10 @@ All notable changes to this repository are documented here. Format follows [Keep
 
 ## [Unreleased]
 
+### CR-024: Cross-Catalog Referential-Integrity Validator
+
+Proposes the organisation-wide I-1 validator and reusable CI gate. Normative referenceability semantics include authoritative catalog admission state, catalog-specific declaration surfaces, source-surface boundaries, narrow relationship-id exemptions, and temporal semantics aligned to CR-025 / EGV-013. The implementation contract separates historical resolution against immutable pinned catalog revisions from current-state continued-use assessment; XREF-002/003/004 findings on later upstream states preserve rooted artifact identity. Pilot figures (7 catalogs, 12,231 entities, 16,724 references, 83 errors) are recorded as reported baseline pending reproducible governance-repository evidence with exact source revisions.
+
 ### CR-025: Catalog Reference Block Standard — EGV-013 Amendment
 
 Proposes EGV-013 as an amendment to CR-012. Defines the exact five-key `catalog_ref` block (`catalog`, `pinned_version`, `entity_id`, `lifecycle_status`, `role`), controlled role vocabulary, canonical catalog identity, immutable version-to-revision evidence, lifecycle state as-of-pin, and the four temporal semantics: upstream change does not rewrite rooted identity; continued use is revalidated; references are one-way and embedded; validation resolves as-of-pin and runtimes do not resolve catalog references. CR-024 is the implementation companion. CR-012 and EGV-013 remain Proposed pending formal admission.
