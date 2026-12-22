@@ -87,6 +87,8 @@ def finding(rule,severity,message,source,field,catalog=None,entity=None):
 
 def source_refs(root: Path, scan: dict | None = None):
     scan = scan or {}
+    if not isinstance(scan, dict):
+        raise ValueError("source_scan must be a mapping")
     extensions = scan.get("extensions", [".yaml", ".yml"])
     exact = scan.get("exclude_paths", [])
     globs = scan.get("exclude_globs", [])
