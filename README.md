@@ -5,7 +5,8 @@ This repository is the org-wide governance home for OpenDEA. It holds the canoni
 The repository is the home of:
 
 - **DEA-ID-000** - Foundation paper: "Institutionalising a General Entity System for OpenDEA". The architectural philosophy, the 5-concern taxonomy (identity / semantics / relationships / lifecycle / conformance), the authority model, the 7-workstream taxonomy, the 4-phase adoption programme.
-- **CR-012** - Org-wide General Entity Governance Standard. The 12 EGV-001..012 normative requirements + 8 deliverables + 6 implementation stages.
+- **CR-012** - Org-wide General Entity Governance Standard. EGV-001..013 (EGV-013 proposed through CR-025), 8 deliverables + 6 implementation stages.
+- **CR-025** - Proposed Catalog Reference Block Standard amendment. Defines the five-key, version-pinned, lifecycle-aware and temporally stable cross-catalog reference contract.
 
 `dea-metamodel` is the cross-reference for entity-type definitions; the OpenDEAM Architecture Framework (`dea-architecture-framework`) is the architectural authority. This repository is the governance layer between metamodel and catalogs.
 
