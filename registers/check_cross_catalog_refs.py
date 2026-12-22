@@ -6,7 +6,7 @@ Every snapshot path must be a Git checkout whose HEAD equals its declared
 """
 from __future__ import annotations
 import argparse, json, re, subprocess
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 import yaml
 
@@ -34,15 +34,43 @@ def snapshot(spec: dict, base: Path, label: str):
         actual = subprocess.check_output(["git","-C",str(path),"rev-parse","HEAD"],text=True).strip()
     except (OSError,subprocess.CalledProcessError): return None, f"{label}: path is not a Git checkout"
     if actual != sha: return None, f"{label}: checkout HEAD {actual} differs from declared {sha}"
-    if not (path/"CATALOG.yaml").is_file(): return None, f"{label}: root CATALOG.yaml missing"
     return path, None
 
-def index(path: Path):
-    doc = read_yaml(path/"CATALOG.yaml") or {}
-    meta = doc.get("catalog",{}) or {}
-    rows = meta.get("entities",[])
-    if not isinstance(rows,list): raise ValueError("CATALOG.yaml catalog.entities must be a list")
-    return {r["id"]:r for r in rows if isinstance(r,dict) and isinstance(r.get("id"),str)}, meta
+def nested_value(doc: Any, dotted: str):
+    value = doc
+    for part in dotted.split(".") if dotted else []:
+        if not isinstance(value, dict) or part not in value:
+            raise ValueError(f"declaration path '{dotted}' does not exist")
+        value = value[part]
+    return value
+
+def index(path: Path, declaration: dict | None = None):
+    declaration = declaration or {}
+    index_path = declaration.get("path", "CATALOG.yaml")
+    entities_path = declaration.get("entities_path", "catalog.entities")
+    id_field = declaration.get("id_field", "id")
+    lifecycle_field = declaration.get("lifecycle_field", "lifecycle_status")
+    admission_field = declaration.get("admission_field", "state")
+    if not all(isinstance(x, str) and x.strip() for x in
+               (index_path, entities_path, id_field, lifecycle_field, admission_field)):
+        raise ValueError("declaration path and field selectors must be non-empty strings")
+    file_path = (path / index_path).resolve()
+    if not file_path.is_relative_to(path.resolve()):
+        raise ValueError("declaration path escapes snapshot root")
+    if not file_path.is_file():
+        raise ValueError(f"declaration file not found: {index_path}")
+    doc = read_yaml(file_path) or {}
+    rows = nested_value(doc, entities_path)
+    if not isinstance(rows, list):
+        raise ValueError(f"declaration entities_path '{entities_path}' must select a list")
+    result = {}
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get(id_field), str):
+            continue
+        normalized = dict(row)
+        normalized["_xref_lifecycle"] = row.get(admission_field, row.get(lifecycle_field, ""))
+        result[row[id_field]] = normalized
+    return result, {"declaration_file": index_path, "entities_path": entities_path}
 
 def walk(value: Any, at="$"):
     if isinstance(value,dict):
@@ -57,11 +85,25 @@ def finding(rule,severity,message,source,field,catalog=None,entity=None):
     return {"rule":rule,"severity":severity,"message":message,"source_artifact":source,
             "reference_field":field,"target_catalog":catalog,"target_entity":entity}
 
-def source_refs(root: Path):
+def source_refs(root: Path, scan: dict | None = None):
+    scan = scan or {}
+    extensions = scan.get("extensions", [".yaml", ".yml"])
+    exact = scan.get("exclude_paths", [])
+    globs = scan.get("exclude_globs", [])
+    if not isinstance(extensions, list) or not all(isinstance(x, str) and x.startswith(".") for x in extensions):
+        raise ValueError("source_scan.extensions must be a list of dotted extensions")
+    if not isinstance(exact, list) or not isinstance(globs, list) or not all(isinstance(x, str) and x for x in exact + globs):
+        raise ValueError("source_scan exclusions must be lists of non-empty relative paths/globs")
+    for pattern in exact + globs:
+        candidate = PurePosixPath(pattern)
+        if candidate.is_absolute() or ".." in candidate.parts:
+            raise ValueError(f"source_scan exclusion must stay within consumer root: {pattern}")
     for path in sorted(root.rglob("*")):
-        if not path.is_file() or path.suffix.lower() not in {".yaml",".yml"}: continue
+        if not path.is_file() or path.suffix.lower() not in set(extensions): continue
         rel=path.relative_to(root)
+        rel_text=rel.as_posix()
         if path.name=="CATALOG.yaml" or any(p in EXCLUDED for p in rel.parts): continue
+        if rel_text in exact or any(PurePosixPath(rel_text).match(pattern) for pattern in globs): continue
         try: doc=read_yaml(path)
         except yaml.YAMLError as e:
             yield rel.as_posix(),"$",{"__parse_error__":str(e)}; continue
@@ -87,12 +129,15 @@ def validate(portfolio, manifest, consumer: Path, manifest_path: Path):
         cur,ce=snapshot(spec.get("current"),manifest_path.parent,f"{cid} current")
         if pe or ce:
             findings.append(finding("XREF-005","error",pe or ce,str(manifest_path),"$",cid)); continue
+        declaration = spec.get("declaration", {})
+        if not isinstance(declaration, dict):
+            findings.append(finding("XREF-005","error","declaration must be a mapping",str(manifest_path),"$",cid)); continue
         try:
-            pi,pm=index(pin); ci,cm=index(cur)
+            pi,pm=index(pin,declaration); ci,cm=index(cur,declaration)
         except (OSError,ValueError,yaml.YAMLError) as e:
             findings.append(finding("XREF-005","error",f"Cannot read catalog index: {e}",str(manifest_path),"$",cid)); continue
         loaded[cid]={"spec":spec,"pinned":pi,"current":ci,"pinned_meta":pm,"current_meta":cm}
-    for source,field,block in source_refs(consumer):
+    for source,field,block in source_refs(consumer, manifest.get('source_scan', {})):
         if isinstance(block,dict) and "__parse_error__" in block:
             findings.append(finding("XREF-005","error",f"YAML parse error: {block['__parse_error__']}",source,field)); continue
         if not isinstance(block,dict) or set(block)!=KEYS:
@@ -116,7 +161,7 @@ def validate(portfolio, manifest, consumer: Path, manifest_path: Path):
         if pinned is None:
             f=finding("XREF-001","error","Target absent at immutable pinned revision",source,field,cid,eid)
             findings.append(f); refs.append({**f,"historical_resolution":"unresolved","continued_use_assessment":"not_assessed","revalidation_required":False,"rooted_identity_preserved":False}); continue
-        lifecycle=str(pinned.get("state",pinned.get("lifecycle_status",""))).lower()
+        lifecycle=str(pinned.get("_xref_lifecycle",pinned.get("state",pinned.get("lifecycle_status","")))).lower()
         if block["lifecycle_status"].lower()!=lifecycle:
             findings.append(finding("XREF-003","error",f"lifecycle_status mismatch: reference={block['lifecycle_status']} pinned={lifecycle}",source,field,cid,eid))
         if lifecycle in RETIRED:
@@ -128,7 +173,7 @@ def validate(portfolio, manifest, consumer: Path, manifest_path: Path):
             revalidate=True; assessment="target_absent"
             findings.append(finding("XREF-002","warning","Target absent from current catalog; historical resolution remains intact",source,field,cid,eid))
         else:
-            now=str(current.get("state",current.get("lifecycle_status",""))).lower()
+            now=str(current.get("_xref_lifecycle",current.get("state",current.get("lifecycle_status","")))).lower()
             if now in RETIRED:
                 revalidate=True; assessment=now
                 findings.append(finding("XREF-002","warning",f"Current target is {now}; continued use requires re-validation",source,field,cid,eid))
