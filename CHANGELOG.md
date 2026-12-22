@@ -4,6 +4,11 @@ All notable changes to this repository are documented here. Format follows [Keep
 
 ## [Unreleased]
 
+### CR-024 implementation tranche
+
+Adds stable canonical catalog identities to all 54 portfolio entries; an offline validator for exact five-key catalog references; immutable pinned/current snapshot verification; distinct historical-resolution and continued-use results; focused unit tests; a snapshot-preparation helper; a reusable CI workflow; and implementation documentation. This is the initial implementation tranche: catalog-owner pin manifests, source-surface policy refinements, reproducible pilot evidence and Agentic-Operation runtime-independence assurance remain adoption and assurance work.
+
+
 ### CR-024: Cross-Catalog Referential-Integrity Validator
 
 Proposes the organisation-wide I-1 validator and reusable CI gate. Normative referenceability semantics include authoritative catalog admission state, catalog-specific declaration surfaces, source-surface boundaries, narrow relationship-id exemptions, and temporal semantics aligned to CR-025 / EGV-013. The implementation contract separates historical resolution against immutable pinned catalog revisions from current-state continued-use assessment; XREF-002/003/004 findings on later upstream states preserve rooted artifact identity. Pilot figures (7 catalogs, 12,231 entities, 16,724 references, 83 errors) are recorded as reported baseline pending reproducible governance-repository evidence with exact source revisions.

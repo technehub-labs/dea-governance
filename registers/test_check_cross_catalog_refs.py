@@ -1,0 +1,89 @@
+"""Offline unit tests for CR-024 historical/current reference validation."""
+import subprocess
+from pathlib import Path
+import yaml
+from check_cross_catalog_refs import validate
+
+def snapshot(path, lifecycle="active", entity="skills:skill-demo", admission_state=None):
+    path.mkdir(parents=True)
+    row = {"id": entity, "lifecycle_status": lifecycle}
+    if admission_state is not None:
+        row["state"] = admission_state
+    (path/"CATALOG.yaml").write_text(yaml.safe_dump({"catalog":{"status":"active","entities":[row]}}))
+    subprocess.run(["git","init","-q",str(path)],check=True)
+    subprocess.run(["git","-C",str(path),"config","user.email","test@example.invalid"],check=True)
+    subprocess.run(["git","-C",str(path),"config","user.name","Test"],check=True)
+    subprocess.run(["git","-C",str(path),"add","."],check=True)
+    subprocess.run(["git","-C",str(path),"commit","-qm","snapshot"],check=True)
+    return subprocess.check_output(["git","-C",str(path),"rev-parse","HEAD"],text=True).strip()
+
+def setup(tmp_path,pin_state="active",current_state="active"):
+    pin=tmp_path/"pin"; cur=tmp_path/"current"
+    ps=snapshot(pin,pin_state); cs=snapshot(cur,current_state)
+    portfolio={"catalogs":[{"repo":"dea-catalog-skills","catalog_id":"urn:opendea:catalog:skills"}]}
+    manifest={"catalogs":{"urn:opendea:catalog:skills":{"repository":"technehub-labs/dea-catalog-skills",
+        "pinned":{"version":"1.0.0","commit":ps,"path":str(pin)},
+        "current":{"version":"2.0.0","commit":cs,"path":str(cur)}}}}
+    consumer=tmp_path/"consumer"; consumer.mkdir()
+    return portfolio,manifest,consumer
+
+def block():
+    return {"catalog":"urn:opendea:catalog:skills","pinned_version":"1.0.0",
+        "entity_id":"skills:skill-demo","lifecycle_status":"active","role":"skill"}
+
+def run(tmp_path,b,pin_state="active",current_state="active"):
+    portfolio,manifest,consumer=setup(tmp_path,pin_state,current_state)
+    (consumer/"artifact.yaml").write_text(yaml.safe_dump({"dependency":{"catalog_ref":b}}))
+    mp=tmp_path/"pins.yaml"; mp.write_text(yaml.safe_dump(manifest))
+    return validate(portfolio,manifest,consumer,mp)
+
+def test_valid_reference_resolves(tmp_path):
+    r=run(tmp_path,block()); assert r["summary"]["errors"]==0
+    assert r["references"][0]["historical_resolution"]=="resolved"
+
+def test_current_retirement_is_revalidation_not_historical_failure(tmp_path):
+    r=run(tmp_path,block(),current_state="retired")
+    assert r["summary"]["errors"]==0
+    assert any(x["rule"]=="XREF-002" and x["severity"]=="warning" for x in r["findings"])
+    assert r["references"][0]["rooted_identity_preserved"] is True
+
+def test_non_active_pinned_target_fails(tmp_path):
+    b=block(); b["lifecycle_status"]="candidate"
+    r=run(tmp_path,b,pin_state="candidate")
+    assert r["summary"]["errors"]>0 and any(x["rule"]=="XREF-003" for x in r["findings"])
+
+def test_extra_key_rejected(tmp_path):
+    b={**block(),"repository":"not-allowed"}
+    r=run(tmp_path,b); assert any("exactly five keys" in x["message"] for x in r["findings"])
+
+def test_invalid_role_rejected(tmp_path):
+    b=block(); b["role"]="consumer"
+    r=run(tmp_path,b); assert any("Unrecognised role" in x["message"] for x in r["findings"])
+
+def test_version_must_match_manifest(tmp_path):
+    b=block(); b["pinned_version"]="9.9.9"
+    r=run(tmp_path,b); assert any("pinned_version differs" in x["message"] for x in r["findings"])
+
+def test_dangling_target_at_pin_is_xref_001(tmp_path):
+    b=block(); b["entity_id"]="skills:missing"
+    r=run(tmp_path,b); assert any(x["rule"]=="XREF-001" for x in r["findings"])
+
+def test_pin_drift_is_warning_and_preserves_identity(tmp_path):
+    r=run(tmp_path,block())
+    assert any(x["rule"]=="XREF-004" for x in r["findings"])
+    assert r["references"][0]["rooted_identity_preserved"] is True
+
+def test_authoritative_admission_state_takes_precedence_over_record_lifecycle(tmp_path):
+    pin=tmp_path/"pin"; cur=tmp_path/"current"
+    ps=snapshot(pin,"candidate",admission_state="canonical")
+    cs=snapshot(cur,"candidate",admission_state="canonical")
+    portfolio={"catalogs":[{"repo":"dea-catalog-skills","catalog_id":"urn:opendea:catalog:skills"}]}
+    manifest={"catalogs":{"urn:opendea:catalog:skills":{"repository":"technehub-labs/dea-catalog-skills",
+        "pinned":{"version":"1.0.0","commit":ps,"path":str(pin)},
+        "current":{"version":"1.0.0","commit":cs,"path":str(cur)}}}}
+    consumer=tmp_path/"consumer"; consumer.mkdir()
+    b=block(); b["lifecycle_status"]="canonical"
+    (consumer/"artifact.yaml").write_text(yaml.safe_dump({"catalog_ref":b}))
+    mp=tmp_path/"pins.yaml"; mp.write_text(yaml.safe_dump(manifest))
+    report=validate(portfolio,manifest,consumer,mp)
+    assert report["summary"]["errors"]==0

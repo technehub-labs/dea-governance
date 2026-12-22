@@ -72,3 +72,15 @@ jobs:
           cp .metaframework/scripts/check_authorship.py scripts/
           cp .metaframework/reconciliation/authorship-fields.yaml reconciliation/
           python3 scripts/check_authorship.py --strict
+
+  cross-catalog-validator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install pyyaml pytest
+      - name: Cross-catalog validator unit tests (CR-024 / EGV-013)
+        run: python3 -m pytest -q registers/test_check_cross_catalog_refs.py
