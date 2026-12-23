@@ -2,7 +2,7 @@
 import subprocess
 from pathlib import Path
 import yaml
-from check_cross_catalog_refs import validate, source_refs, index
+from check_cross_catalog_refs import validate, source_refs, index, approval_pair_status
 
 def snapshot(path, lifecycle="active", entity="skills:skill-demo", admission_state=None):
     path.mkdir(parents=True)
@@ -205,3 +205,57 @@ def test_declaration_adapter_rejects_glob_path_escape(tmp_path):
         assert "stay within snapshot root" in str(exc)
     else:
         raise AssertionError("declaration glob path traversal was accepted")
+
+
+def test_integration_interface_lifecycle_approval_matrix():
+    valid = [
+        ("proposed", "proposed", False),
+        ("proposed", "under_review", False),
+        ("planned", "approved", False),
+        ("active", "approved", True),
+        ("deprecated", "approved", False),
+        ("retired", "approved", False),
+    ]
+    for lifecycle, approval, production in valid:
+        conformant, referenceable, error = approval_pair_status(lifecycle, approval)
+        assert conformant is True, error
+        assert referenceable is production
+
+    invalid = [
+        ("proposed", "approved"),
+        ("planned", "under_review"),
+        ("active", "proposed"),
+        ("active", "under_review"),
+        ("deprecated", "under_review"),
+        ("retired", "proposed"),
+        ("active", None),
+    ]
+    for lifecycle, approval in invalid:
+        conformant, referenceable, error = approval_pair_status(lifecycle, approval)
+        assert conformant is False
+        assert referenceable is False
+        assert error
+
+
+def test_records_glob_adapter_preserves_lifecycle_and_separate_approval(tmp_path):
+    folder = tmp_path / "entities" / "v1-alpha" / "interfaces" / "northbound" / "customer-api"
+    folder.mkdir(parents=True)
+    (folder / "interface.yaml").write_text(yaml.safe_dump({
+        "id": "dea:integration-interface-customer-api",
+        "lifecycle_status": "active",
+        "governance": {"approval_status": "approved"},
+    }))
+    rows, meta = index(tmp_path, {
+        "records_glob": "entities/v1-alpha/interfaces/*/*/interface.yaml",
+        "id_field": "id",
+        "lifecycle_field": "lifecycle_status",
+        "admission_field": None,
+        "approval_field": "governance.approval_status",
+    })
+    row = rows["dea:integration-interface-customer-api"]
+    assert row["_xref_lifecycle"] == "active"
+    assert row["_xref_approval"] == "approved"
+    assert row["_xref_approval_configured"] is True
+    assert row["_xref_state_source"] == "lifecycle_status"
+    assert row["_xref_approval_source"] == "governance.approval_status"
+    assert meta["selector"] == "records_glob"
