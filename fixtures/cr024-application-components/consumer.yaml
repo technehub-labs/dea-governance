@@ -1,0 +1,7 @@
+dependency:
+  catalog_ref:
+    catalog: urn:opendea:catalog:application-components
+    pinned_version: snapshot-2026-12-23
+    entity_id: dea:information-system-component-identity-broker
+    lifecycle_status: active
+    role: component
