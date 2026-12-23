@@ -1,0 +1,141 @@
+schema_version: "1.0.0"
+acceptance_id: CR-024-APPROVED-CATALOGUES-2026-12-23
+scope:
+  - application-components
+  - system-functions
+  - information-system-services
+  - integration-interfaces
+result: passed
+execution:
+  repository: technehub-labs/dea-governance
+  pull_request: https://github.com/technehub-labs/dea-governance/pull/66
+  tested_commit: 9c15fafd1d1477c8c0057e58bcac009240263fd6
+  central_ci:
+    run_id: 51261639067
+    url: https://github.com/technehub-labs/dea-governance/actions/runs/51261639067
+    conclusion: success
+    job: approved-catalogue-snapshot-acceptance
+    job_id: 158344884381
+  integration_interfaces_qualification:
+    run_id: 51261639082
+    url: https://github.com/technehub-labs/dea-governance/actions/runs/51261639082
+    conclusion: success
+    job: immutable-snapshot
+    job_id: 158344884254
+snapshots:
+  application_components:
+    repository: technehub-labs/dea-catalog-application-components
+    pinned:
+      label: snapshot-2026-12-23
+      commit: 8a688a168b3e5c7ba244801d186eb0dfc408aaa4
+      checkout_verified: true
+    current:
+      label: snapshot-2026-12-23
+      commit: 8a688a168b3e5c7ba244801d186eb0dfc408aaa4
+      checkout_verified: true
+  system_functions:
+    repository: technehub-labs/dea-catalog-system-functions
+    pinned:
+      label: v1-alpha/index-1.3
+      commit: 0bf44e27587a969481f7fdd2259c8f3b26d4a998
+      checkout_verified: true
+    current:
+      label: v1-alpha/index-1.3
+      commit: 0bf44e27587a969481f7fdd2259c8f3b26d4a998
+      checkout_verified: true
+  information_system_services:
+    repository: technehub-labs/dea-catalog-information-system-services
+    pinned:
+      label: snapshot-2026-12-15
+      commit: d06806e6fe2d1083bb90f9727368528476668bc2
+      checkout_verified: true
+    current:
+      label: snapshot-2026-12-23
+      commit: 7e54586dfb7ff4148d65b561c6707cef9b6660ea
+      checkout_verified: true
+  integration_interfaces:
+    repository: technehub-labs/dea-catalog-integration-interfaces
+    pinned:
+      label: git-814d17c1825abc6c7adbc7f729aef85db91013a3
+      commit: 814d17c1825abc6c7adbc7f729aef85db91013a3
+      checkout_verified: true
+    current:
+      label: git-814d17c1825abc6c7adbc7f729aef85db91013a3
+      commit: 814d17c1825abc6c7adbc7f729aef85db91013a3
+      checkout_verified: true
+consumer_validation:
+  system_functions_baseline:
+    repository: technehub-labs/dea-catalog-system-functions
+    commit: 3899c52ae935dd589e947607637bfed96abb7b2f
+    summary:
+      references: 0
+      findings: 0
+      errors: 0
+      warnings: 0
+    interpretation: >-
+      Clean zero-reference scan. It validates consumer configuration and exact
+      snapshot preparation, but no production service reference was exercised.
+  application_component_probe:
+    fixture: fixtures/cr024-application-components/consumer.yaml
+    target_catalog: urn:opendea:catalog:application-components
+    target_entity: dea:information-system-component-identity-broker
+    summary:
+      references: 1
+      findings: 0
+      errors: 0
+      warnings: 0
+    pinned_lifecycle: active
+    current_lifecycle: active
+    historical_resolution: resolved
+    rooted_identity_preserved: true
+    revalidation_required: false
+    interpretation: >-
+      A controlled acceptance fixture resolved a real active component record
+      at both exact approved snapshots. This proves the declaration adapter and
+      eligibility gate for this target; it does not assert that a production
+      consumer record was modified or accepted.
+  integration_interface_probe:
+    fixture: fixtures/cr024-integration-interfaces/consumer.yaml
+    target_catalog: urn:opendea:catalog:integration-interfaces
+    target_entity: dea:integration-interface-agent-orchestrator-internal
+    summary:
+      references: 1
+      errors: 1
+      expected_policy_rule: XREF-003
+    pinned_lifecycle: active
+    pinned_approval: proposed
+    current_lifecycle: active
+    current_approval: proposed
+    historical_resolution: resolved
+    rooted_identity_preserved: true
+    revalidation_required: true
+    interpretation: >-
+      Expected policy rejection: the target resolves at the immutable historical
+      pin but active/proposed is not production-referenceable. The run confirms
+      lifecycle and approval remain separate, and continued use requires
+      revalidation; it does not invalidate rooted identity.
+lifecycle_approval_audit:
+  catalogue: technehub-labs/dea-catalog-integration-interfaces
+  snapshot: 814d17c1825abc6c7adbc7f729aef85db91013a3
+  summary:
+    records: 627
+    unique_ids: 627
+    pair_counts:
+      active/proposed: 627
+    nonconformant_pairs: 0
+    conformant_non_production: 627
+    production_referenceable: 0
+  interpretation: >-
+    All 627 records are conformant lifecycle/approval states. None is eligible
+    for new production references until the approval field is approved.
+artifacts:
+  approved_catalogue_acceptance:
+    name: cr024-approved-catalogue-snapshot-acceptance
+    id: 17631324942
+    url: https://github.com/technehub-labs/dea-governance/actions/runs/51261639067/artifacts/17631324942
+    sha256: d32c71d0c13858a81ed5eac2d3d60f55a305a9f15f29afebf4f77574c78c276d
+  integration_interfaces_qualification:
+    name: integration-interface-immutable-snapshot-report
+    id: 17632337690
+    url: https://github.com/technehub-labs/dea-governance/actions/runs/51261639082/artifacts/17632337690
+    sha256: 420a758eaf101060afe6b56f7bd184de4d15aa73202952d0144bea19713a06c8

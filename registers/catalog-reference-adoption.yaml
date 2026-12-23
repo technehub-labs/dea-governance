@@ -73,6 +73,7 @@ catalogs:
         The catalogue index was reconciled to 1,043 records across 10 domains
         under CR-IS-CAT-02G. The index is an inventory projection, not the
         authoritative entity declaration surface.
+    acceptance_evidence: registers/acceptance-evidence/CR-024-APPROVED-CATALOGUES-2026-12-23.yaml
     outstanding:
       - Consumer repositories must copy the approved snapshot pair into their own operational pin manifest and run snapshot preparation and CR-024 validation.
       - A later catalogue revision requires a new owner-approved current label and immutable SHA; do not move the current comparison target implicitly.
@@ -144,6 +145,7 @@ catalogs:
       - The current CR-024 production-referenceability gate accepts active/canonical states only; planned-state planning/design-time reference validation requires a separately governed non-production mode and is not enabled by this adoption record.
       - No separate per-function admission field exists; publication admission is inclusion in a domain index enumerated by the root index, plus schema and catalogue conformance.
       - The root-index adapter is required to enforce the owner's complete declaration boundary; arbitrary unlisted domain directories are excluded.
+    acceptance_evidence: registers/acceptance-evidence/CR-024-APPROVED-CATALOGUES-2026-12-23.yaml
     outstanding:
       - Create or update the actual consumer-owned operational pin manifest with this confirmed pair and declaration.
       - Run snapshot preparation and CR-024 validation in the consuming repository; retain the report and disposition any findings.
@@ -188,6 +190,7 @@ catalogs:
       pinned_commit: d06806e6fe2d1083bb90f9727368528476668bc2
       current_version: snapshot-2026-12-23
       current_commit: 7e54586dfb7ff4148d65b561c6707cef9b6660ea
+    acceptance_evidence: registers/acceptance-evidence/CR-024-APPROVED-CATALOGUES-2026-12-23.yaml
     consumer_adoptions:
       - consumer_repository: technehub-labs/dea-catalog-system-functions
         pull_request: https://github.com/technehub-labs/dea-catalog-system-functions/pull/26
@@ -212,6 +215,7 @@ catalogs:
           name: system-functions-iss-xref-validation
           url: https://github.com/technehub-labs/dea-catalog-system-functions/actions/runs/51260413102/artifacts/17631961821
           sha256: bb7497607db1e50ade59f19b3301d0987d86b696e685ebe10df07354d76f7c9d
+    acceptance_evidence: registers/acceptance-evidence/CR-024-APPROVED-CATALOGUES-2026-12-23.yaml
     outstanding: []
 
   - catalog_id: urn:opendea:catalog:integration-interfaces
