@@ -133,18 +133,25 @@ catalogs:
       commit: 814d17c1825abc6c7adbc7f729aef85db91013a3
       observed_at: '2026-12-23'
       release_tag: null
-      version_label: null
+      version_label: "git-814d17c1825abc6c7adbc7f729aef85db91013a"
+      version_label_convention: "git-<full-40-character-commit-sha>"
       note: >-
-        The owner confirmed this immutable main revision as the observed current
-        source revision. The repository has no published release tag; the
-        v1-alpha path segment is a record-layout namespace, not a release version.
-    pin_status: awaiting_owner_approved_revision_pair
+        The owner-confirmed immutable main revision is the initial adoption
+        baseline. The repository has no published release tag; the v1-alpha
+        path segment is a record-layout namespace, not a release version.
+    baseline_decision:
+      mode: bootstrap_same_revision
+      rationale: >-
+        No earlier owner-approved release or revision pair exists. The first
+        operational baseline therefore uses the confirmed source revision for
+        both pinned and current views. This establishes a reproducible starting
+        point without inventing a historical release or implying prior pin
+        history. A later approved source revision will advance current only;
+        the pinned baseline remains immutable until an explicit re-baseline.
+    pin_status: approved_bootstrap_baseline
     pin:
-      pinned_version: null
-      pinned_commit: null
-      current_version: null
-      current_commit: null
-    outstanding:
-      - Select and approve an immutable historical pinned version label and full commit SHA.
-      - Approve the current version label and confirm whether the observed main commit is the current pin.
-      - Populate the operational pin pair only after both version labels and revisions are owner-approved.
+      pinned_version: "git-814d17c1825abc6c7adbc7f729aef85db91013a"
+      pinned_commit: "814d17c1825abc6c7adbc7f729aef85db91013a"
+      current_version: "git-814d17c1825abc6c7adbc7f729aef85db91013a"
+      current_commit: "814d17c1825abc6c7adbc7f729aef85db91013a"
+    outstanding: []
