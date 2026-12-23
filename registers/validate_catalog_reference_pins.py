@@ -137,9 +137,9 @@ def validate(manifest: dict[str, Any], portfolio: dict[str, Any], manifest_path:
         if not isinstance(declaration, dict):
             fail(errors, where, "declaration must be a mapping")
             declaration = {}
-        selectors = [key for key in ("path", "paths_glob", "records_glob") if declaration.get(key)]
+        selectors = [key for key in ("path", "paths_glob", "records_glob", "paths_from_index") if declaration.get(key)]
         if len(selectors) > 1:
-            fail(errors, where, "declaration may specify only one of path, paths_glob or records_glob")
+            fail(errors, where, "declaration may specify only one of path, paths_glob, records_glob or paths_from_index")
         for key in ("entities_path", "id_field", "lifecycle_field"):
             value = declaration.get(key)
             if value is not None and (not isinstance(value, str) or not value.strip()):
@@ -148,6 +148,14 @@ def validate(manifest: dict[str, Any], portfolio: dict[str, Any], manifest_path:
             value = declaration["admission_field"]
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 fail(errors, where, "declaration.admission_field must be a non-empty string or null")
+        if declaration.get("paths_from_index"):
+            for key in ("index_entries_path", "index_file_field"):
+                value = declaration.get(key, "domains" if key == "index_entries_path" else "index")
+                if not isinstance(value, str) or not value.strip():
+                    fail(errors, where, f"declaration.{key} must be a non-empty string")
+            index_path = PurePosixPath(declaration["paths_from_index"])
+            if index_path.is_absolute() or ".." in index_path.parts:
+                fail(errors, where, "declaration.paths_from_index must stay within the snapshot")
 
         for view in ("pinned", "current"):
             item = spec.get(view)
