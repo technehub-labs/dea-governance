@@ -62,3 +62,10 @@ The System Functions adapter is owner-confirmed with the root-index-enumerated s
 Performance Metrics still requires explicit lifecycle interpretation before production use; `admitted` is not normalized to `active` or `canonical`. Empty or skeleton catalogues are not made referenceable by the existence of a portfolio row.
 
 The central adoption register records owner confirmations and approved source baselines. A consumer's operational pin manifest must still identify its exact historical and current snapshots and obtain the required owner approvals; no runtime catalogue resolution is introduced.
+
+
+### Information System Components — owner-approved snapshot pair
+
+The owner has approved `snapshot-2026-12-23` as a governance traceability label for immutable commit `8a688a168b3e5c7ba244801d186eb0dfc408aaa4`. This is **not** a published release, semantic version or Git tag. The same label/SHA is recorded for the historical pin and current comparison because this is the latest `main` commit observed on 2026-12-23; no later catalogue revision was present in the commit history at approval time.
+
+Consumers may now copy this exact pair into their own operational manifests, subject to the confirmed active-only lifecycle and independent admission/conformance gates. A subsequent current revision must receive a new owner-approved traceability label and full SHA; the current target must not float with `main`.

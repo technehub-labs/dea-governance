@@ -40,12 +40,24 @@ catalogs:
         the selected immutable consumer pin; v1-alpha is a catalogue layout
         designation, not a published release, and index history 1.5 is not a
         release version.
-    pin_status: awaiting_owner_approved_version_label_and_current_revision
+    pin_status: owner_approved_snapshot_pair
     pin:
-      pinned_version: null
+      pinned_version: snapshot-2026-12-23
       pinned_commit: 8a688a168b3e5c7ba244801d186eb0dfc408aaa4
-      current_version: null
-      current_commit: null
+      current_version: snapshot-2026-12-23
+      current_commit: 8a688a168b3e5c7ba244801d186eb0dfc408aaa4
+    pin_approval:
+      approved_by: emmanuel-a-otchere
+      approved_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-governance/pull/63
+      version_label_semantics: >-
+        Owner-approved governance traceability label for this immutable snapshot;
+        not a published catalogue release, semantic version, or Git tag.
+      comparison_basis: >-
+        The selected CR-IS-CAT-02G post-merge commit is also the latest main
+        commit observed on 2026-12-23. Historical and current labels therefore
+        intentionally resolve to the same immutable snapshot until a later
+        owner-approved revision is selected.
     adoption_notes:
       - >-
         There is no separate per-record admission field. New target eligibility
@@ -62,9 +74,8 @@ catalogs:
         under CR-IS-CAT-02G. The index is an inventory projection, not the
         authoritative entity declaration surface.
     outstanding:
-      - Assign an owner-approved traceability version label; do not represent v1-alpha or index history 1.5 as a published release.
-      - Approve the current comparison revision and its version label, or explicitly retain the post-merge SHA as both historical and current baseline.
-      - Populate the operational pin pair only after the version labels and current revision are explicitly approved.
+      - Consumer repositories must copy the approved snapshot pair into their own operational pin manifest and run snapshot preparation and CR-024 validation.
+      - A later catalogue revision requires a new owner-approved current label and immutable SHA; do not move the current comparison target implicitly.
 
   - catalog_id: urn:opendea:catalog:concepts
     repository: technehub-labs/dea-catalog-concepts

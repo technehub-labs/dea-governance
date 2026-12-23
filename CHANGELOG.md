@@ -170,3 +170,10 @@ The org-wide normative CR establishing the 12 EGV-001..012 requirements for enti
 - Recorded the canonical `id`, `status` lifecycle vocabulary, active-only new-reference policy, and separate catalogue admission/conformance gates.
 - Recorded the post-CR-IS-CAT-02G merge SHA `8a688a168b3e5c7ba244801d186eb0dfc408aaa4` as the owner-selected immutable consumer pin, while retaining the requirement for an approved traceability version label and current comparison pair.
 - Documented the 1,043-record index reconciliation and clarified that partial outgoing relationship coverage does not resolve forward references or by itself disqualify an otherwise eligible target record.
+
+
+## 2026-12-23 — Information System Components snapshot pair approval
+
+- Owner-approved `snapshot-2026-12-23` as a governance traceability label for the immutable CR-IS-CAT-02G baseline `8a688a168b3e5c7ba244801d186eb0dfc408aaa4`.
+- Set the same approved snapshot as historical pin and current comparison because it was the latest `main` commit observed at approval time.
+- Explicitly clarified that the label is not a published release, semantic version or Git tag; subsequent revisions require a fresh owner-approved label and SHA.
