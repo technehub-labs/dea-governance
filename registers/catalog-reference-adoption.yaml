@@ -335,3 +335,95 @@ catalogs:
       current_version: "git-814d17c1825abc6c7adbc7f729aef85db91013a3"
       current_commit: "814d17c1825abc6c7adbc7f729aef85db91013a3"
     outstanding: []
+
+  - catalog_id: urn:opendea:catalog:business-capabilities
+    repository: technehub-labs/dea-catalog-business-capabilities
+    adoption_state: owner_confirmed
+    owner_evidence:
+      issue: https://github.com/technehub-labs/dea-catalog-business-capabilities/issues/130
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-business-capabilities/issues/130#issuecomment-7984780771
+    confirmed_declaration:
+      records_glob: entities/v1-alpha/*/capabilities-capability-*.yaml
+      id_field: id
+      lifecycle_field: lifecycle_status
+      admission_field: null
+    lifecycle_policy:
+      proposed: not_referenceable
+      planned: not_referenceable
+      active: eligible_for_new_references_subject_to_cr024_gates
+      deprecated: existing_continuity_and_historical_only
+      retired: historical_as_of_only
+    baseline_decision:
+      mode: bootstrap_same_revision
+      rationale: >-
+        The catalogue owner approved the observed immutable main revision as
+        both historical and current comparison baseline. Candidate records
+        are excluded from the declaration glob; the canonical population is
+        40 Business Capability records. The traceability label is not a
+        published release. A later current revision requires explicit approval.
+    pin_status: approved_bootstrap_baseline
+    pin:
+      pinned_version: git-079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+      pinned_commit: 079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+      current_version: git-079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+      current_commit: 079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+    pin_approval:
+      approved_by: emmanuel-a-otchere
+      approved_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-business-capabilities/issues/130#issuecomment-7984780771
+      version_label_semantics: >-
+        Governance traceability label git-<full SHA>; not a published release,
+        Git tag or semantic version.
+      comparison_basis: >-
+        Same-revision bootstrap baseline. Historical pin remains immutable;
+        current advances only on a separate owner-approved full SHA.
+    acceptance_evidence: registers/acceptance-evidence/CR-024-APPROVED-CATALOGUES-2026-12-23.yaml
+    outstanding:
+      - A later current comparison revision requires a new owner-approved label and immutable SHA.
+
+  - catalog_id: urn:opendea:catalog:business-objects
+    repository: technehub-labs/dea-catalog-business-objects
+    adoption_state: owner_confirmed
+    owner_evidence:
+      issue: https://github.com/technehub-labs/dea-catalog-business-objects/issues/35
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-business-objects/issues/35#issuecomment-7984781500
+    confirmed_declaration:
+      records_glob: entities/v1-alpha/*/objects-object-*.yaml
+      id_field: id
+      lifecycle_field: lifecycle_status
+      admission_field: null
+    lifecycle_policy:
+      active: eligible_for_new_references_subject_to_cr024_gates
+      all_other_values: not_referenceable_fail_closed_pending_owner_mapping
+    baseline_decision:
+      mode: bootstrap_same_revision
+      rationale: >-
+        The catalogue owner approved the observed immutable main revision as
+        both historical and current comparison baseline. The canonical
+        population contains 74 records, all observed with lifecycle_status
+        active. current_state and state_history are not lifecycle authority.
+        The traceability label is not a published release.
+    pin_status: approved_bootstrap_baseline
+    pin:
+      pinned_version: git-66460446c7e250af303756ada53ccae35372c9ee
+      pinned_commit: 66460446c7e250af303756ada53ccae35372c9ee
+      current_version: git-66460446c7e250af303756ada53ccae35372c9ee
+      current_commit: 66460446c7e250af303756ada53ccae35372c9ee
+    pin_approval:
+      approved_by: emmanuel-a-otchere
+      approved_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-business-objects/issues/35#issuecomment-7984781500
+      version_label_semantics: >-
+        Governance traceability label git-<full SHA>; not a published release,
+        Git tag or semantic version.
+      comparison_basis: >-
+        Same-revision bootstrap baseline. Historical pin remains immutable;
+        current advances only on a separate owner-approved full SHA.
+    acceptance_evidence: registers/acceptance-evidence/CR-024-APPROVED-CATALOGUES-2026-12-23.yaml
+    outstanding:
+      - A later current comparison revision requires a new owner-approved label and immutable SHA.
+
