@@ -49,7 +49,7 @@ catalogs:
     pin_approval:
       approved_by: emmanuel-a-otchere
       approved_at: '2026-12-23'
-      evidence: https://github.com/technehub-labs/dea-governance/pull/61
+      evidence: https://github.com/technehub-labs/dea-governance/pull/63
       version_label_semantics: >-
         Owner-approved governance traceability label for this immutable snapshot;
         not a published catalogue release, semantic version, or Git tag.
