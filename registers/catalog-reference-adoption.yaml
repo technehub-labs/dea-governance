@@ -93,6 +93,7 @@ catalogs:
     adoption_notes:
       - The same owner-approved revision is used for historical and current views because no distinct later current revision was approved in the owner decision.
       - The catalogue contains 644 entries, all lifecycle_status planned; resolution establishes catalogue identity only and permits planning/design-time use, not implementation or operational availability.
+      - The current CR-024 production-referenceability gate accepts active/canonical states only; planned-state planning/design-time reference validation requires a separately governed non-production mode and is not enabled by this adoption record.
       - No separate per-function admission field exists; publication admission is inclusion in a domain index enumerated by the root index, plus schema and catalogue conformance.
       - The root-index adapter is required to enforce the owner's complete declaration boundary; arbitrary unlisted domain directories are excluded.
     outstanding:
