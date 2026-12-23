@@ -37,7 +37,7 @@ python -m pytest -q registers/test_check_cross_catalog_refs.py
 python registers/check_cross_catalog_refs.py --pins path/to/pins.yaml --consumer-root path/to/consumer --report xref-report.json
 ```
 
-The reusable workflow prepares exact snapshots from the manifest before invoking the offline validator. The manifest must be owner-maintained and contain verified full commit SHAs; mutable branch names and unverified tags are rejected.
+The reusable workflow first runs `registers/validate_catalog_reference_pins.py`, then prepares exact snapshots from the manifest before invoking the offline validator. Operational manifests must be owner-maintained and contain verified full commit SHAs; mutable branch names and unverified tags are rejected. The preflight also requires a durable owner confirmation of the declaration surface and lifecycle/admission semantics, and checks repository ownership against the portfolio register. See [Catalogue Reference Pin Manifest](catalog-reference-pin-manifest.md) for the full contract.
 
 
 ## Catalogue declaration adapters
