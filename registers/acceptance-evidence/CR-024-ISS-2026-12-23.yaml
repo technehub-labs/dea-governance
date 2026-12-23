@@ -39,3 +39,40 @@ artifact:
   id: 17623899667
   url: https://github.com/technehub-labs/dea-governance/actions/runs/51244561724/artifacts/17623899667
   sha256: b943906118b07393d3e62675bb57ca8f72487d5b7ffd5a942c1f0dd5f0745af6
+
+consumer_adoption:
+  repository: technehub-labs/dea-catalog-system-functions
+  pull_request: https://github.com/technehub-labs/dea-catalog-system-functions/pull/26
+  merged_at: '2026-12-23T05:53:33Z'
+  merge_commit: 3899c52ae935dd589e947607637bfed96abb7b2f
+  tested_commit: 3899c52ae935dd589e947607637bfed96abb7b2f
+  workflow:
+    run_id: 51260413102
+    url: https://github.com/technehub-labs/dea-catalog-system-functions/actions/runs/51260413102
+    conclusion: success
+  job:
+    id: 158340910186
+    name: cr-024
+    conclusion: success
+    completed_steps:
+      - Validate consumer-owned pin manifest
+      - Prepare exact ISS snapshots
+      - Run CR-024 consumer validator
+      - Enforce consumer validation result
+      - Publish CR-024 validation reports
+  consumer_validation:
+    summary:
+      references: 0
+      findings: 0
+      errors: 0
+      warnings: 0
+    interpretation: >-
+      The consumer-owned manifest passed preflight and both immutable ISS
+      snapshot checkouts were verified. The consumer scan found no catalog_ref
+      blocks. This is successful zero-reference adoption evidence; it does not
+      establish production service-reference acceptance.
+  artifact:
+    name: system-functions-iss-xref-validation
+    id: 17631961821
+    url: https://github.com/technehub-labs/dea-catalog-system-functions/actions/runs/51260413102/artifacts/17631961821
+    sha256: bb7497607db1e50ade59f19b3301d0987d86b696e685ebe10df07354d76f7c9d
