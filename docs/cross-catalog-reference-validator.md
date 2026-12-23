@@ -117,3 +117,33 @@ Other register rows marked `index: bespoke` require qualification rather than au
 - **Application Components** and **System Functions** have hierarchical indexes; their root indexes describe domains and counts, while the domain indexes carry the entity rows.
 
 These are observed current repository shapes, not ratified owner adapter assignments. Before operational adoption, each catalogue owner must confirm the authoritative surface, lifecycle semantics, pin versions and immutable commit SHAs in the consumer's pin manifest.
+
+
+## Independent lifecycle and approval controls
+
+A catalogue adapter may declare both `lifecycle_field` and `approval_field`. These fields are independent controls and are evaluated conjunctively; approval does not promote or overwrite lifecycle. The optional `admission_field` remains reserved for an authoritative catalogue admission/index state where the owner confirms that it takes precedence over the record lifecycle.
+
+For Integration Interfaces, the owner-confirmed record adapter is:
+
+```yaml
+declaration:
+  records_glob: entities/v1-alpha/interfaces/*/*/interface.yaml
+  id_field: id
+  lifecycle_field: lifecycle_status
+  admission_field: null
+  approval_field: governance.approval_status
+```
+
+The confirmed lifecycle/approval combinations are:
+
+| Lifecycle | Approval status | Conformance | New production references |
+|---|---|---|---|
+| proposed | proposed or under_review | valid | no |
+| planned | approved | valid | no |
+| active | approved | valid | yes |
+| deprecated | approved | valid | no; existing references require migration/continuity handling |
+| retired | approved | valid | no; historical resolution only |
+
+Every other pairing is non-conforming and fails validation. Missing approval status is also non-conforming. The validator records lifecycle and approval separately in temporal evidence, checks the pinned pair for historical eligibility, and assesses the current pair for continued-use revalidation. It does not silently normalise an incompatible pair.
+
+The Integration Interfaces owner confirmation is recorded in `registers/catalog-reference-adoption.yaml`. The observed current source commit is recorded there as evidence, not as a production pin. The catalogue has no published release tag; `v1-alpha` identifies the record layout, not a release. Production preflight remains blocked until the owner approves both the historical pinned version/revision and current version/revision pair.

@@ -128,3 +128,12 @@ The org-wide normative CR establishing the 12 EGV-001..012 requirements for enti
 - Inspected current bespoke-index portfolio entries and documented observed adapter candidates for Information System Components, Concepts and System Functions.
 - Distinguished current standard CATALOG.yaml surfaces from stale bespoke register labels, and documented unresolved Performance Metric lifecycle semantics and empty/skeleton catalogues rather than inventing production-referenceable states.
 - Added illustrative adapter configurations; no owner pin manifests or unverified commit pins were created.
+
+
+## 2026-12-23 — Integration Interfaces adoption qualification
+
+- Recorded the catalogue owner's confirmation of the authoritative one-record-per-file declaration surface, canonical identifier field, lifecycle field and separate approval-status field.
+- Recorded the observed current main commit as source evidence without treating it as an owner-approved production version pin.
+- Added an independent approval-field adapter and conjunctive lifecycle/approval eligibility checks. Approval no longer overwrites record lifecycle.
+- Added regression coverage for the confirmed lifecycle/approval matrix, missing approval values and record-file field extraction.
+- Kept operational pin preflight blocked pending owner approval of both historical and current immutable version/commit pairs; no release label or historical pin was invented.
