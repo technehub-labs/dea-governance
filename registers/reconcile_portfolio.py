@@ -6,11 +6,13 @@ and against the canonical metamodel's catalog_repo allocations:
 
   R1 completeness   every metamodel catalog_repo value appears in the
                     register (the CR-013 maintenance rule)
-  R2 existence      every registered repo exists on GitHub
-  R3 state truth    registered state matches the observed CATALOG.yaml
-                    counts (populated requires canonical > 0; skeleton
-                    requires the repo to exist with canonical == 0;
-                    missing requires the repo to be absent)
+  R2 existence      every registered repo exists on GitHub; private
+                    repositories returning 403/404 are reported as
+                    unverifiable unless the caller has access
+  R3 state truth    registered state matches observed canonical CATALOG.yaml
+                    counts; when CATALOG.yaml is absent but entity YAML
+                    records exist, report an indeterminate declaration
+                    state rather than misclassifying the catalogue as empty
   R4 ownership      every metamodel entity allocated to a registered repo
                     appears in that repo's register entities list
   R5 directory-size no tracked directory holds 800+ entries (the §4 shard
