@@ -172,7 +172,8 @@ catalogs:
         The owner-confirmed historical snapshot remains d06806e6fe2d1083bb90f9727368528476668bc2.
         The current main observation contains only the two CR-024 documentation
         commits after that baseline; no service record files changed. This
-        observation is not treated as an approved current pin or release.
+        observation is now represented by the separately owner-approved operational
+        snapshot pin below; it is not a published release tag.
     pin_status: operationally_pinned
     pin_approval:
       confirmed_by: emmanuel-a-otchere
