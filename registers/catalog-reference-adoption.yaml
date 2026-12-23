@@ -65,29 +65,39 @@ catalogs:
 
   - catalog_id: urn:opendea:catalog:system-functions
     repository: technehub-labs/dea-catalog-system-functions
-    adoption_state: awaiting_owner_confirmation
+    adoption_state: owner_confirmed
     owner_evidence:
       issue: https://github.com/technehub-labs/dea-catalog-system-functions/issues/25
-      confirmed_by: null
-      confirmed_at: null
-      evidence: null
-    observed_declaration_candidate:
-      selector: paths_glob
-      paths_glob: entities/v1-alpha/domains/*/index.yaml
+      confirmed_by: Emmanuel A. Otchere
+      confirmed_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-system-functions/issues/25#issuecomment-7978213034
+    confirmed_declaration:
+      paths_from_index: entities/v1-alpha/index.yaml
+      index_entries_path: domains
+      index_file_field: index
       entities_path: functions
       id_field: id
       lifecycle_field: lifecycle_status
       admission_field: null
+    lifecycle_policy:
+      proposed: provisional_or_draft_only
+      planned: planning_and_design_time_only
+      active: ordinary_current_use
+      deprecated: existing_continuity_and_historical_only
+      retired: historical_as_of_only
     pin:
-      pinned_version: null
-      pinned_commit: null
-      current_version: null
-      current_commit: null
+      pinned_version: v1-alpha/index-1.3
+      pinned_commit: 0bf44e27587a969481f7fdd2259c8f3b26d4a998
+      current_version: v1-alpha/index-1.3
+      current_commit: 0bf44e27587a969481f7fdd2259c8f3b26d4a998
+    adoption_notes:
+      - The same owner-approved revision is used for historical and current views because no distinct later current revision was approved in the owner decision.
+      - The catalogue contains 644 entries, all lifecycle_status planned; resolution establishes catalogue identity only and permits planning/design-time use, not implementation or operational availability.
+      - No separate per-function admission field exists; publication admission is inclusion in a domain index enumerated by the root index, plus schema and catalogue conformance.
+      - The root-index adapter is required to enforce the owner's complete declaration boundary; arbitrary unlisted domain directories are excluded.
     outstanding:
-      - Confirm authoritative and complete declaration surface.
-      - Confirm identifier and lifecycle semantics and permitted values.
-      - Confirm whether a separate admission field or rule applies.
-      - Identify owner-approved historical and current revisions.
+      - Create or update the actual consumer-owned operational pin manifest with this confirmed pair and declaration.
+      - Run snapshot preparation and CR-024 validation in the consuming repository; retain the report and disposition any findings.
 
   - catalog_id: urn:opendea:catalog:information-system-services
     repository: technehub-labs/dea-catalog-information-system-services
