@@ -107,3 +107,10 @@ def test_rejects_pin_drift_from_central_adoption_register(tmp_path):
     adoption["catalogs"][0]["pin"]["pinned_commit"] = "c" * 40
     errors = validate(manifest, portfolio, tmp_path / "pins.yaml", adoption)
     assert any("does not match the central approved pin" in error for error in errors)
+
+
+def test_rejects_manifest_owner_evidence_not_matching_central_register(tmp_path):
+    manifest, portfolio, adoption = base_documents(tmp_path)
+    manifest["catalogs"]["urn:opendea:catalog:skills"]["owner_confirmation"]["confirmed_by"] = "different-steward"
+    errors = validate(manifest, portfolio, tmp_path / "pins.yaml", adoption)
+    assert any("does not match central owner evidence" in error for error in errors)
