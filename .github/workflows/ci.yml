@@ -127,6 +127,47 @@ jobs:
           path: iss-consumer-xref-report.json
           if-no-files-found: error
 
+  approved-catalogue-snapshot-acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the post-adoption System Functions consumer
+        uses: actions/checkout@v4
+        with:
+          repository: technehub-labs/dea-catalog-system-functions
+          ref: 3899c52ae935dd589e947607637bfed96abb7b2f
+          path: .consumer
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validator dependency
+        run: python -m pip install pyyaml
+      - name: Validate all owner-confirmed approved snapshot pairs
+        run: python registers/validate_catalog_reference_pins.py --pins registers/catalog-reference-pins.yaml
+      - name: Prepare exact historical and current snapshots
+        run: python registers/prepare_catalog_snapshots.py --pins registers/catalog-reference-pins.yaml
+      - name: Run CR-024 against the post-adoption consumer baseline
+        run: |
+          python registers/check_cross_catalog_refs.py \
+            --pins registers/catalog-reference-pins.yaml \
+            --consumer-root .consumer \
+            --report approved-catalogue-xref-report.json
+      - name: Enforce consumer validation result
+        run: |
+          python - <<'PY'
+          import json
+          report = json.load(open("approved-catalogue-xref-report.json", encoding="utf-8"))
+          print(json.dumps(report["summary"], indent=2, sort_keys=True))
+          if report["summary"]["errors"]:
+              raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cr024-approved-catalogue-snapshot-acceptance
+          path: approved-catalogue-xref-report.json
+          if-no-files-found: error
+
   pin-manifest-preflight:
     runs-on: ubuntu-latest
     steps:
