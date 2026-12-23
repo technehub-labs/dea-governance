@@ -77,6 +77,15 @@ def validate(manifest: dict[str, Any], portfolio: dict[str, Any], manifest_path:
             for key in ("confirmed_by", "evidence"):
                 if not isinstance(evidence.get(key), str) or not evidence[key].strip():
                     fail(errors, where, f"central owner_evidence.{key} must be a non-empty string")
+            manifest_confirmation = spec.get("owner_confirmation")
+            if not isinstance(manifest_confirmation, dict):
+                fail(errors, where, "manifest owner_confirmation is required")
+            else:
+                if manifest_confirmation.get("status") != "confirmed":
+                    fail(errors, where, "manifest owner_confirmation.status must be 'confirmed'")
+                for key in ("confirmed_by", "confirmed_at", "evidence"):
+                    if manifest_confirmation.get(key) != evidence.get(key):
+                        fail(errors, where, f"manifest owner_confirmation.{key} does not match central owner evidence")
             try:
                 date.fromisoformat(str(evidence.get("confirmed_at")))
             except (TypeError, ValueError):
