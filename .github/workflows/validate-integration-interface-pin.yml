@@ -45,6 +45,20 @@ jobs:
           --snapshot registers/snapshots/integration-interfaces-pinned
           --expected-record-count 627
           --output integration-interface-lifecycle-approval-audit.json
+      - name: Assert full-catalogue approval eligibility audit
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("integration-interface-lifecycle-approval-audit.json").read_text())
+          summary = report["summary"]
+          assert summary["record_count"] == 627, summary
+          assert summary["unique_id_count"] == 627, summary
+          assert summary["pair_counts"] == {"active/proposed": 627}, summary
+          assert summary["nonconformant_pair_count"] == 627, summary
+          assert summary["production_referenceable_count"] == 0, summary
+          print("PASS: all 627 records are active/proposed; none are production-referenceable under the confirmed matrix.")
+          PY
       - name: Verify expected production-eligibility rejection against real source record
         shell: bash
         run: |
@@ -68,8 +82,8 @@ jobs:
           assert any(
               item["rule"] == "XREF-003"
               and item["severity"] == "error"
-              and "approval status 'proposed'" in item["message"]
-              and "incompatible with lifecycle 'active'" in item["message"]
+              and "active/proposed" in item["message"]
+              and "not production-referenceable" in item["message"]
               for item in report["findings"]
           ), report["findings"]
           ref = report["references"][0]
