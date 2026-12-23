@@ -259,3 +259,76 @@ def test_records_glob_adapter_preserves_lifecycle_and_separate_approval(tmp_path
     assert row["_xref_state_source"] == "lifecycle_status"
     assert row["_xref_approval_source"] == "governance.approval_status"
     assert meta["selector"] == "records_glob"
+
+
+def interface_snapshot(path, lifecycle, approval):
+    record_dir = path / "entities" / "v1-alpha" / "interfaces" / "northbound" / "customer-api"
+    record_dir.mkdir(parents=True)
+    (record_dir / "interface.yaml").write_text(yaml.safe_dump({
+        "id": "dea:integration-interface-customer-api",
+        "lifecycle_status": lifecycle,
+        "governance": {"approval_status": approval},
+    }))
+    subprocess.run(["git", "init", "-q", str(path)], check=True)
+    subprocess.run(["git", "-C", str(path), "config", "user.email", "test@example.invalid"], check=True)
+    subprocess.run(["git", "-C", str(path), "config", "user.name", "Test"], check=True)
+    subprocess.run(["git", "-C", str(path), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(path), "commit", "-qm", "interface snapshot"], check=True)
+    return subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
+
+
+def validate_interface_pair(tmp_path, pinned_lifecycle, pinned_approval, current_lifecycle, current_approval):
+    pin = tmp_path / "pin"
+    current = tmp_path / "current"
+    pin_sha = interface_snapshot(pin, pinned_lifecycle, pinned_approval)
+    current_sha = interface_snapshot(current, current_lifecycle, current_approval)
+    catalog_id = "urn:opendea:catalog:integration-interfaces"
+    portfolio = {"catalogs": [{
+        "repo": "dea-catalog-integration-interfaces",
+        "catalog_id": catalog_id,
+    }]}
+    declaration = {
+        "records_glob": "entities/v1-alpha/interfaces/*/*/interface.yaml",
+        "id_field": "id",
+        "lifecycle_field": "lifecycle_status",
+        "admission_field": None,
+        "approval_field": "governance.approval_status",
+    }
+    manifest = {"catalogs": {catalog_id: {
+        "repository": "technehub-labs/dea-catalog-integration-interfaces",
+        "declaration": declaration,
+        "pinned": {"version": "test-pin", "commit": pin_sha, "path": str(pin)},
+        "current": {"version": "test-current", "commit": current_sha, "path": str(current)},
+    }}}
+    consumer = tmp_path / "consumer"
+    consumer.mkdir()
+    ref = {
+        "catalog": catalog_id,
+        "pinned_version": "test-pin",
+        "entity_id": "dea:integration-interface-customer-api",
+        "lifecycle_status": pinned_lifecycle,
+        "role": "interface",
+    }
+    (consumer / "artifact.yaml").write_text(yaml.safe_dump({"dependency": {"catalog_ref": ref}}))
+    manifest_path = tmp_path / "pins.yaml"
+    manifest_path.write_text(yaml.safe_dump(manifest))
+    return validate(portfolio, manifest, consumer, manifest_path)
+
+
+def test_integration_interface_historical_resolution_survives_current_deprecation(tmp_path):
+    report = validate_interface_pair(tmp_path, "active", "approved", "deprecated", "approved")
+    assert report["references"][0]["historical_resolution"] == "resolved"
+    assert report["references"][0]["rooted_identity_preserved"] is True
+    assert report["references"][0]["pinned_authoritative_state"] == "active"
+    assert report["references"][0]["pinned_approval_status"] == "approved"
+    assert report["references"][0]["current_authoritative_state"] == "deprecated"
+    assert report["references"][0]["current_approval_status"] == "approved"
+    assert report["references"][0]["revalidation_required"] is True
+    assert any(item["rule"] == "XREF-002" and item["severity"] == "warning" for item in report["findings"])
+    assert report["summary"]["errors"] == 0
+
+
+def test_integration_interface_incompatible_pinned_pair_fails(tmp_path):
+    report = validate_interface_pair(tmp_path, "active", "under_review", "active", "approved")
+    assert report["summary"]["errors"] > 0
+    assert any(item["rule"] == "XREF-003" and item["severity"] == "error" for item in report["findings"])
