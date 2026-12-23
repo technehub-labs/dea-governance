@@ -133,7 +133,7 @@ catalogs:
       commit: 814d17c1825abc6c7adbc7f729aef85db91013a3
       observed_at: '2026-12-23'
       release_tag: null
-      version_label: "git-814d17c1825abc6c7adbc7f729aef85db91013a"
+      version_label: "git-814d17c1825abc6c7adbc7f729aef85db91013a3"
       version_label_convention: "git-<full-40-character-commit-sha>"
       note: >-
         The owner-confirmed immutable main revision is the initial adoption
@@ -150,8 +150,8 @@ catalogs:
         the pinned baseline remains immutable until an explicit re-baseline.
     pin_status: approved_bootstrap_baseline
     pin:
-      pinned_version: "git-814d17c1825abc6c7adbc7f729aef85db91013a"
-      pinned_commit: "814d17c1825abc6c7adbc7f729aef85db91013a"
-      current_version: "git-814d17c1825abc6c7adbc7f729aef85db91013a"
-      current_commit: "814d17c1825abc6c7adbc7f729aef85db91013a"
+      pinned_version: "git-814d17c1825abc6c7adbc7f729aef85db91013a3"
+      pinned_commit: "814d17c1825abc6c7adbc7f729aef85db91013a3"
+      current_version: "git-814d17c1825abc6c7adbc7f729aef85db91013a3"
+      current_commit: "814d17c1825abc6c7adbc7f729aef85db91013a3"
     outstanding: []
