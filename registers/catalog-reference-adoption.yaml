@@ -74,8 +74,42 @@ catalogs:
         under CR-IS-CAT-02G. The index is an inventory projection, not the
         authoritative entity declaration surface.
     acceptance_evidence: registers/acceptance-evidence/CR-024-APPROVED-CATALOGUES-2026-12-23.yaml
+    consumer_adoptions:
+      - consumer_repository: technehub-labs/dea-catalog-integration-interfaces
+        pull_request: https://github.com/technehub-labs/dea-catalog-integration-interfaces/pull/13
+        merged_commit: 115775732e20d14e025eccda153018d31c8fd444
+        workflow:
+          run_id: 51265607746
+          url: https://github.com/technehub-labs/dea-catalog-integration-interfaces/actions/runs/51265607746
+          conclusion: success
+        validation:
+          result: passed
+          consumer_scan:
+            references: 0
+            findings: 0
+            errors: 0
+            warnings: 0
+          controlled_probe:
+            references: 1
+            findings: 0
+            errors: 0
+            warnings: 0
+            target_entity: dea:information-system-component-identity-broker
+            lifecycle: active
+            historical_resolution: resolved
+            rooted_identity_preserved: true
+            revalidation_required: false
+          interpretation: >-
+            Post-merge consumer scan is clean. A controlled fixture separately
+            resolved a real active Application Component at the approved
+            immutable snapshot; this is acceptance-fixture evidence, not a
+            production consumer record.
+        artifact:
+          id: 17634346486
+          name: cr024-application-components-consumer-acceptance
+          url: https://github.com/technehub-labs/dea-catalog-integration-interfaces/actions/runs/51265607746
+          sha256: 66380723b8b0bb9d3ff47a3e1a12130fbb894411239b2744ae884c6cab278afb
     outstanding:
-      - Consumer repositories must copy the approved snapshot pair into their own operational pin manifest and run snapshot preparation and CR-024 validation.
       - A later catalogue revision requires a new owner-approved current label and immutable SHA; do not move the current comparison target implicitly.
 
   - catalog_id: urn:opendea:catalog:concepts
@@ -146,9 +180,31 @@ catalogs:
       - No separate per-function admission field exists; publication admission is inclusion in a domain index enumerated by the root index, plus schema and catalogue conformance.
       - The root-index adapter is required to enforce the owner's complete declaration boundary; arbitrary unlisted domain directories are excluded.
     acceptance_evidence: registers/acceptance-evidence/CR-024-APPROVED-CATALOGUES-2026-12-23.yaml
-    outstanding:
-      - Create or update the actual consumer-owned operational pin manifest with this confirmed pair and declaration.
-      - Run snapshot preparation and CR-024 validation in the consuming repository; retain the report and disposition any findings.
+    consumer_adoptions:
+      - consumer_repository: technehub-labs/dea-catalog-application-components
+        pull_request: https://github.com/technehub-labs/dea-catalog-application-components/pull/18
+        merged_commit: 2ea7a07ee3ebe42357cdd732c8a8bdefd3891149
+        workflow:
+          run_id: 51265651336
+          url: https://github.com/technehub-labs/dea-catalog-application-components/actions/runs/51265651336
+          conclusion: success
+        validation:
+          result: passed
+          references: 0
+          findings: 0
+          errors: 0
+          warnings: 0
+          interpretation: >-
+            Post-merge consumer scan found no catalog_ref blocks. This confirms
+            consumer pin configuration and exact snapshot preparation only.
+            The target catalogue's 644 planned functions are not eligible for
+            production references under the current CR-024 production gate.
+        artifact:
+          id: 17634316595
+          name: cr024-system-functions-consumer-acceptance
+          url: https://github.com/technehub-labs/dea-catalog-application-components/actions/runs/51265651336/artifacts/17634316595
+          sha256: df100470f68a4be71d1649f776baf3140a8b2e692d153e2477f48caf8096d91a
+    outstanding: []
 
   - catalog_id: urn:opendea:catalog:information-system-services
     repository: technehub-labs/dea-catalog-information-system-services
