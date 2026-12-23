@@ -99,13 +99,31 @@ All matched files must remain within the immutable snapshot. Empty matches and d
 
 ### Observed OpenDEA declaration surfaces
 
-Repository inspection identifies the following declaration surfaces. The Concepts adapter is owner-confirmed under CR-CON-08; the other two rows remain observational candidates pending owner confirmation:
+Repository inspection and owner decisions establish the following declaration surfaces. All three adapters below are owner-confirmed; the selector follows the actual authoritative record boundary rather than a navigation or inventory index:
 
-| Catalogue | Observed declaration surface | Candidate selector |
+| Catalogue | Owner-confirmed declaration surface | Selector |
 |---|---|---|
-| Information System Components | Domain-level indexes under `entities/v1-alpha/components/*/index.yaml`; each contains `components` rows with `id` and `status`. | `paths_glob`, `entities_path: components`, `lifecycle_field: status` |
-| System Functions | Root index `entities/v1-alpha/index.yaml` enumerates the complete domain-index set; each contains `functions` rows with `id` and `lifecycle_status`. | `paths_from_index`, `index_entries_path: domains`, `index_file_field: index`, `entities_path: functions`, `lifecycle_field: lifecycle_status` |
-| Concepts (owner-confirmed) | One record per file under `entities/concepts/*.yaml`; canonical `id`, nested `lifecycle.status`, and no separate admission field. Admission evidence is in `provenance.change_history`. | `records_glob`, `lifecycle_field: lifecycle.status`, `admission_field: null` |
+| Information System Components | Individual records at `entities/v1-alpha/components/<domain>/components/<component-directory>/component.yaml`; each record has canonical `id` and `status`. | `records_glob: entities/v1-alpha/components/*/components/*/component.yaml`, `lifecycle_field: status`, `admission_field: null` |
+| System Functions | Root index `entities/v1-alpha/index.yaml` enumerates the complete domain-index set; each listed index contains `functions` rows with `id` and `lifecycle_status`. | `paths_from_index`, `index_entries_path: domains`, `index_file_field: index`, `entities_path: functions`, `lifecycle_field: lifecycle_status` |
+| Concepts | One record per file under `entities/concepts/*.yaml`; canonical `id`, nested `lifecycle.status`, and no separate admission field. Admission evidence is in `provenance.change_history`. | `records_glob: entities/concepts/*.yaml`, `lifecycle_field: lifecycle.status`, `admission_field: null` |
+
+### Information System Components adoption
+
+The owner-confirmed adapter is:
+
+~~~yaml
+declaration:
+  records_glob: entities/v1-alpha/components/*/components/*/component.yaml
+  id_field: id
+  lifecycle_field: status
+  admission_field: null
+~~~
+
+The schema-controlled lifecycle values are `proposed`, `active`, `deprecated` and `retired`. Only `active` records may be newly referenced, and only when the record is unique and present, schema-valid, assigned to a registered domain, structurally/semantically/governance-conformant, and the catalogue-wide reference-integrity result has zero unresolved endpoints. `Deprecated` records may be retained only by existing consumers under a migration plan; `proposed` and `retired` are not eligible new targets.
+
+A record-level `cross_catalogue: partial` indicates incomplete outgoing relationship coverage. It does not independently disqualify a record as a target when the target's mandatory gates pass, and it never resolves or authorises a declared forward endpoint. The authoritative records are the individual `component.yaml` files; domain and catalogue indexes are projections.
+
+The owner selected post-CR-IS-CAT-02G merge SHA `8a688a168b3e5c7ba244801d186eb0dfc408aaa4` as the immutable consumer pin. The `v1-alpha` directory designation and internal index history `1.5` are not published release versions. The central register therefore records the selected SHA while keeping the operational version label and current comparison pair outstanding.
 
 The concepts repository's `reconciliation/target-index.yaml` is a pinned *outbound target snapshot*, not its entity declaration surface; it must not be used as the Concepts entity index.
 
@@ -115,9 +133,9 @@ Other register rows marked `index: bespoke` require qualification rather than au
 - **Performance Metrics** exposes `CATALOG.yaml` with `catalog.entities`, but uses `lifecycle_status: admitted`. The validator's production-referenceable lifecycle vocabulary does not currently equate `admitted` with `active` or `canonical`. Do not silently normalize this value; obtain the catalogue owner's lifecycle/admission semantics before enabling production references.
 - **Tenets** exposes a standard `CATALOG.yaml` but currently declares an empty entity list.
 - **Blueprints** has no populated entity declaration surface in the inspected tree; its register state is skeleton. It is not yet a resolvable target catalogue.
-- **Application Components** and **System Functions** have hierarchical indexes; their root indexes describe domains and counts, while the domain indexes carry the entity rows.
+- **Application Components** has individual authoritative `component.yaml` records; its domain and catalogue indexes are projections. **System Functions** uses a root-index-enumerated set of domain indexes whose `functions` collections are authoritative.
 
-Except for Concepts, these are observed current repository shapes, not ratified owner adapter assignments. The Concept declaration surface and lifecycle/admission semantics are owner-confirmed in `registers/catalog-reference-adoption.yaml`. Its source observation is recorded separately from pin approval: the current `main` SHA is an unreleased reproducibility baseline, not a production version pin. Every consumer still requires an explicitly approved historical/current version-and-SHA pair in its operational pin manifest.
+The Application Components, System Functions and Concepts declaration surfaces and lifecycle/admission semantics are owner-confirmed in `registers/catalog-reference-adoption.yaml`. Owner confirmation establishes the adapter contract; it does not automatically establish a production pin or make every lifecycle state eligible for production references. Application Components has an owner-selected immutable post-merge SHA but still needs an approved version label and current comparison pair. System Functions has an owner-approved `v1-alpha/index-1.3` baseline; its `planned` records are planning/design-time references only. Concepts retains an unreleased source observation rather than a production pin. Every consumer must still satisfy the applicable historical/current pin requirements in its operational manifest.
 
 
 ## Independent lifecycle and approval controls
