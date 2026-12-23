@@ -130,6 +130,13 @@ The org-wide normative CR establishing the 12 EGV-001..012 requirements for enti
 - Added illustrative adapter configurations; no owner pin manifests or unverified commit pins were created.
 
 
+## 2026-12-23 — Concepts adoption qualification
+
+- Recorded the Concept catalogue owner's CR-CON-08 confirmation in the central CR-024 adoption register, including the record-per-file declaration glob, canonical `id`, nested `lifecycle.status`, and `admission_field: null`.
+- Linked the durable owner attestation and recorded the merged `main` SHA as an unreleased reproducibility baseline, not a production release or approved pin.
+- Kept the operational pin pair empty pending explicit owner approval of historical and current version labels and immutable revisions.
+- Updated the validator and pin-manifest guidance to distinguish owner-confirmed adapter semantics from production pin approval.
+
 ## 2026-12-23 — Integration Interfaces adoption qualification
 
 - Recorded the catalogue owner's confirmation of the authoritative one-record-per-file declaration surface, canonical identifier field, lifecycle field and separate approval-status field.
