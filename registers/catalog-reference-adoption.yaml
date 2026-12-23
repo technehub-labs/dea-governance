@@ -3,7 +3,7 @@ standard:
   change_request: CR-024
   related_proposal: CR-025
   adoption_state: in_progress
-  operational_pin_manifest: registers/catalog-reference-pins.example.yaml
+  operational_pin_manifest: registers/catalog-reference-pins.yaml
   policy:
     - Repository inspection is observational evidence, not owner confirmation.
     - No production pin is valid until declaration authority and lifecycle/admission semantics are confirmed.
@@ -133,16 +133,21 @@ catalogs:
         The current main observation contains only the two CR-024 documentation
         commits after that baseline; no service record files changed. This
         observation is not treated as an approved current pin or release.
-    pin_status: awaiting_owner_approved_version_labels_and_current_revision
+    pin_status: operationally_pinned
+    pin_approval:
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-governance/pull/61
+      note: >-
+        The catalogue owner directed completion of the operational pin manifest
+        using the proposed immutable adoption snapshot labels and revision pair.
+        These labels identify exact Git snapshots and are not published release tags.
     pin:
-      pinned_version: null
+      pinned_version: snapshot-2026-12-15
       pinned_commit: d06806e6fe2d1083bb90f9727368528476668bc2
-      current_version: null
-      current_commit: null
-    outstanding:
-      - Assign an owner-approved immutable version label to the confirmed historical snapshot; do not misrepresent it as a published release.
-      - Approve the current source revision and its immutable version label, or explicitly retain the historical snapshot as the current validation baseline.
-      - Populate the operational pin pair only after the version labels and current revision are owner-approved.
+      current_version: snapshot-2026-12-23
+      current_commit: 7e54586dfb7ff4148d65b561c6707cef9b6660ea
+    outstanding: []
 
   - catalog_id: urn:opendea:catalog:integration-interfaces
     repository: technehub-labs/dea-catalog-integration-interfaces
