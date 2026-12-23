@@ -123,7 +123,6 @@ catalogs:
       confirmed_at: '2026-12-23'
       evidence: https://github.com/technehub-labs/dea-catalog-integration-interfaces/issues/11#issuecomment-7978269694
     confirmed_declaration:
-      selector: records_glob
       records_glob: entities/v1-alpha/interfaces/*/*/interface.yaml
       id_field: id
       lifecycle_field: lifecycle_status
