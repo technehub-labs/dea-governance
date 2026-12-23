@@ -43,7 +43,7 @@ jobs:
       - name: Install validator dependency
         run: python -m pip install pyyaml
       - name: Require owner-confirmed pin manifest
-        run: python .dea-governance/registers/validate_catalog_reference_pins.py --pins "${{ inputs.pins_manifest }}"
+        run: python .dea-governance/registers/validate_catalog_reference_pins.py --pins "${{ inputs.pins_manifest }}" --adoption .dea-governance/registers/catalog-reference-adoption.yaml
       - name: Prepare immutable catalog snapshots
         run: python .dea-governance/registers/prepare_catalog_snapshots.py --pins "${{ inputs.pins_manifest }}"
       - name: Validate references

@@ -24,7 +24,7 @@ def fail(errors: list[str], where: str, message: str) -> None:
     errors.append(f"{where}: {message}")
 
 
-def validate(manifest: dict[str, Any], portfolio: dict[str, Any], manifest_path: Path) -> list[str]:
+def validate(manifest: dict[str, Any], portfolio: dict[str, Any], manifest_path: Path, adoption: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     if manifest.get("schema_version") != "1.0.0":
         fail(errors, "manifest", "schema_version must be '1.0.0'")
@@ -36,6 +36,15 @@ def validate(manifest: dict[str, Any], portfolio: dict[str, Any], manifest_path:
     ownership = {
         row.get("catalog_id"): f"technehub-labs/{row.get('repo')}"
         for row in rows if isinstance(row, dict) and row.get("catalog_id") and row.get("repo")
+    }
+
+    adoption_rows = adoption.get("catalogs", [])
+    if not isinstance(adoption_rows, list):
+        fail(errors, "adoption.catalogs", "must be a list")
+        adoption_rows = []
+    adoption_by_id = {
+        row.get("catalog_id"): row for row in adoption_rows
+        if isinstance(row, dict) and row.get("catalog_id")
     }
 
     catalogs = manifest.get("catalogs")
@@ -52,6 +61,55 @@ def validate(manifest: dict[str, Any], portfolio: dict[str, Any], manifest_path:
         if not isinstance(spec, dict):
             fail(errors, where, "catalog entry must be a mapping")
             continue
+
+        adoption_row = adoption_by_id.get(catalog_id)
+        if adoption_row is None:
+            fail(errors, where, "catalog_id is not enrolled in the central adoption register")
+        else:
+            if adoption_row.get("repository") != spec.get("repository"):
+                fail(errors, where, "repository does not match the central adoption register")
+            if adoption_row.get("adoption_state") != "owner_confirmed":
+                fail(errors, where, "catalogue adoption register state must be 'owner_confirmed'")
+            evidence = adoption_row.get("owner_evidence")
+            if not isinstance(evidence, dict):
+                fail(errors, where, "central owner_evidence is required")
+                evidence = {}
+            for key in ("confirmed_by", "evidence"):
+                if not isinstance(evidence.get(key), str) or not evidence[key].strip():
+                    fail(errors, where, f"central owner_evidence.{key} must be a non-empty string")
+            manifest_confirmation = spec.get("owner_confirmation")
+            if not isinstance(manifest_confirmation, dict):
+                fail(errors, where, "manifest owner_confirmation is required")
+            else:
+                if manifest_confirmation.get("status") != "confirmed":
+                    fail(errors, where, "manifest owner_confirmation.status must be 'confirmed'")
+                for key in ("confirmed_by", "confirmed_at", "evidence"):
+                    if manifest_confirmation.get(key) != evidence.get(key):
+                        fail(errors, where, f"manifest owner_confirmation.{key} does not match central owner evidence")
+            try:
+                date.fromisoformat(str(evidence.get("confirmed_at")))
+            except (TypeError, ValueError):
+                fail(errors, where, "central owner_evidence.confirmed_at must be an ISO date")
+            confirmed_declaration = adoption_row.get("confirmed_declaration")
+            if not isinstance(confirmed_declaration, dict):
+                fail(errors, where, "central confirmed_declaration is required")
+            elif spec.get("declaration", {}) != confirmed_declaration:
+                fail(errors, where, "declaration does not match owner-confirmed central declaration")
+            approved_pin = adoption_row.get("pin")
+            if not isinstance(approved_pin, dict):
+                fail(errors, where, "central approved pin pair is required")
+            else:
+                comparisons = {
+                    "pinned_version": ("pinned", "version"),
+                    "pinned_commit": ("pinned", "commit"),
+                    "current_version": ("current", "version"),
+                    "current_commit": ("current", "commit"),
+                }
+                for register_key, (view, manifest_key) in comparisons.items():
+                    if not approved_pin.get(register_key):
+                        fail(errors, where, f"central pin.{register_key} must be populated")
+                    elif not isinstance(spec.get(view), dict) or spec[view].get(manifest_key) != approved_pin[register_key]:
+                        fail(errors, where, f"{view}.{manifest_key} does not match the central approved pin")
 
         repository = spec.get("repository")
         if not isinstance(repository, str) or not REPOSITORY.fullmatch(repository):
@@ -130,20 +188,22 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pins", type=Path, required=True)
     parser.add_argument("--portfolio", type=Path, default=Path(__file__).with_name("catalog-portfolio.yaml"))
+    parser.add_argument("--adoption", type=Path, default=Path(__file__).with_name("catalog-reference-adoption.yaml"))
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
 
     try:
         manifest = yaml.safe_load(args.pins.read_text(encoding="utf-8")) or {}
         portfolio = yaml.safe_load(args.portfolio.read_text(encoding="utf-8")) or {}
+        adoption = yaml.safe_load(args.adoption.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError) as exc:
         print(json.dumps({"valid": False, "errors": [str(exc)]}, indent=2))
         return 1
 
-    if not isinstance(manifest, dict) or not isinstance(portfolio, dict):
+    if not isinstance(manifest, dict) or not isinstance(portfolio, dict) or not isinstance(adoption, dict):
         errors = ["manifest and portfolio root documents must be mappings"]
     else:
-        errors = validate(manifest, portfolio, args.pins)
+        errors = validate(manifest, portfolio, args.pins, adoption)
     result = {"schema_version": "1.0.0", "valid": not errors, "errors": errors}
     rendered = json.dumps(result, indent=2) + "\n"
     if args.report:

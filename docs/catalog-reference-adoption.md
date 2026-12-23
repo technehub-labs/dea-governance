@@ -38,7 +38,7 @@ These are candidate shapes observed in repository trees, not ratified adapter as
 
 ## Relationship to the pin manifest
 
-The adoption register tracks portfolio-level owner evidence. The operational consumer manifest remains governed by [CR-024 Catalogue Reference Pin Manifest](catalog-reference-pin-manifest.md) and its preflight validator. Do not copy candidate records into a production manifest until the owner evidence and immutable revisions are complete.
+The adoption register tracks portfolio-level owner evidence. The operational consumer manifest remains governed by [CR-024 Catalogue Reference Pin Manifest](catalog-reference-pin-manifest.md) and its preflight validator. The preflight now cross-checks every operational manifest entry against this central register: the catalogue must be enrolled and marked `owner_confirmed`; owner evidence, confirmed declaration configuration, and both immutable revisions must be populated; and the consumer manifest must match those approved values exactly. The reusable validation workflow supplies this register automatically. Do not copy candidate records into a production manifest until the owner evidence and immutable revisions are complete.
 
 ## Governance status
 

@@ -25,12 +25,29 @@ def base_documents(tmp_path: Path):
             }
         },
     }
-    return manifest, portfolio
+    adoption = {"catalogs": [{
+        "catalog_id": "urn:opendea:catalog:skills",
+        "repository": "technehub-labs/dea-catalog-skills",
+        "adoption_state": "owner_confirmed",
+        "owner_evidence": {
+            "confirmed_by": "catalog-steward",
+            "confirmed_at": "2026-12-23",
+            "evidence": "https://github.com/technehub-labs/dea-catalog-skills/issues/12",
+        },
+        "confirmed_declaration": {},
+        "pin": {
+            "pinned_version": "1.0.0",
+            "pinned_commit": SHA_A,
+            "current_version": "1.1.0",
+            "current_commit": SHA_B,
+        },
+    }]}
+    return manifest, portfolio, adoption
 
 
 def test_accepts_owner_confirmed_manifest(tmp_path):
-    manifest, portfolio = base_documents(tmp_path)
-    assert validate(manifest, portfolio, tmp_path / "pins.yaml") == []
+    manifest, portfolio, adoption = base_documents(tmp_path)
+    assert validate(manifest, portfolio, tmp_path / "pins.yaml", adoption) == []
 
 
 def test_rejects_unconfirmed_owner_surface(tmp_path):
@@ -69,3 +86,31 @@ def test_rejects_unknown_catalog_identity(tmp_path):
     manifest["catalogs"]["urn:opendea:catalog:unknown"] = manifest["catalogs"].pop("urn:opendea:catalog:skills")
     errors = validate(manifest, portfolio, tmp_path / "pins.yaml")
     assert any("not present in the portfolio register" in error for error in errors)
+
+
+def test_rejects_catalogue_not_enrolled_in_adoption_register(tmp_path):
+    manifest, portfolio, adoption = base_documents(tmp_path)
+    adoption["catalogs"] = []
+    errors = validate(manifest, portfolio, tmp_path / "pins.yaml", adoption)
+    assert any("not enrolled in the central adoption register" in error for error in errors)
+
+
+def test_rejects_pending_central_adoption(tmp_path):
+    manifest, portfolio, adoption = base_documents(tmp_path)
+    adoption["catalogs"][0]["adoption_state"] = "awaiting_owner_confirmation"
+    errors = validate(manifest, portfolio, tmp_path / "pins.yaml", adoption)
+    assert any("must be 'owner_confirmed'" in error for error in errors)
+
+
+def test_rejects_pin_drift_from_central_adoption_register(tmp_path):
+    manifest, portfolio, adoption = base_documents(tmp_path)
+    adoption["catalogs"][0]["pin"]["pinned_commit"] = "c" * 40
+    errors = validate(manifest, portfolio, tmp_path / "pins.yaml", adoption)
+    assert any("does not match the central approved pin" in error for error in errors)
+
+
+def test_rejects_manifest_owner_evidence_not_matching_central_register(tmp_path):
+    manifest, portfolio, adoption = base_documents(tmp_path)
+    manifest["catalogs"]["urn:opendea:catalog:skills"]["owner_confirmation"]["confirmed_by"] = "different-steward"
+    errors = validate(manifest, portfolio, tmp_path / "pins.yaml", adoption)
+    assert any("does not match central owner evidence" in error for error in errors)
