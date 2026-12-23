@@ -33,7 +33,7 @@ The general entity system governs identity and conformance across all catalogs; 
 
 ## Repository structure
 
-The `registers/` directory holds the catalog-portfolio register (CR-013, v8: 44 entries) reconciled weekly against GitHub reality (CR-014).
+The `registers/` directory holds the catalogue portfolio and ownership register (CR-013), reconciliation tooling, and the CR-024 cross-catalogue reference validator. The validator uses owner-confirmed pin manifests to resolve embedded references against immutable catalogue snapshots; see [the validator guide](docs/cross-catalog-reference-validator.md) and [pin-manifest contract](docs/catalog-reference-pin-manifest.md).
 
 ```
 dea-governance/
