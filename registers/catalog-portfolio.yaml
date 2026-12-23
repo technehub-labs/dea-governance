@@ -19,7 +19,9 @@
 #   canonical_count: canonical records at audit, -1 when repo missing
 #   ratified:        date this register first recorded the repo
 #   archived:        informational only (v12, CR-022): true when the GitHub
-#                    repo is archived; the reconciler does not read this key
+#                    repo is archived
+#   visibility:      public | private; private repositories returning API
+#                    403/404 are unverifiable without access, not proven absent
 
 register_version: 13
 snapshot_date: '2026-12-06'
@@ -482,6 +484,7 @@ catalogs:
       recorded in the repo's ingestion/manifest.yaml.
   - repo: dea-catalog-permission-probe
     catalog_id: urn:opendea:catalog:permission-probe
+    visibility: private
     entities: []
     state: skeleton
     canonical_count: 0
@@ -684,6 +687,7 @@ catalogs:
     ratified: '2026-10-30'
   - repo: dea-catalog-taxonomy
     catalog_id: urn:opendea:catalog:taxonomy
+    visibility: private
     entities: []
     state: skeleton
     canonical_count: 0
