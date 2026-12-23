@@ -35,6 +35,8 @@ The general entity system governs identity and conformance across all catalogs; 
 
 The `registers/` directory holds the catalogue portfolio and ownership register (CR-013), reconciliation tooling, and the CR-024 cross-catalogue reference validator. The validator uses owner-confirmed pin manifests to resolve embedded references against immutable catalogue snapshots; see [the validator guide](docs/cross-catalog-reference-validator.md) and [pin-manifest contract](docs/catalog-reference-pin-manifest.md).
 
+The portfolio reconciler distinguishes **missing** repositories from **unverifiable** private repositories (GitHub may return 404 when the workflow token lacks access). It also reports an indeterminate R3 state when a repository has entity YAML records but no standard `CATALOG.yaml`; record presence is evidence of a populated declaration tree, not proof of canonical admission. These cases remain visible as warnings until access or owner-confirmed declaration and lifecycle semantics are available. See `registers/reconcile_portfolio.py` and the portfolio register's `visibility` field.
+
 ```
 dea-governance/
 ├── README.md                                 # this file

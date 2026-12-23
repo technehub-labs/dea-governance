@@ -47,8 +47,8 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install pyyaml pytest
-      - name: Reconciler unit tests (R5 census semantics; CR-019)
-        run: python3 -m pytest -q registers/test_reconcile_directory_counts.py
+      - name: Reconciler unit tests (R5 census and R2 access semantics; CR-019)
+        run: python3 -m pytest -q registers/test_reconcile_directory_counts.py registers/test_reconcile_access.py
       - name: Reconciler unit tests (R6 pin extraction; CR-021)
         run: python3 -m pytest -q registers/test_reconcile_pins.py
 

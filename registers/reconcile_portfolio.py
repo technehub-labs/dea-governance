@@ -6,11 +6,13 @@ and against the canonical metamodel's catalog_repo allocations:
 
   R1 completeness   every metamodel catalog_repo value appears in the
                     register (the CR-013 maintenance rule)
-  R2 existence      every registered repo exists on GitHub
-  R3 state truth    registered state matches the observed CATALOG.yaml
-                    counts (populated requires canonical > 0; skeleton
-                    requires the repo to exist with canonical == 0;
-                    missing requires the repo to be absent)
+  R2 existence      every registered repo exists on GitHub; private
+                    repositories returning 403/404 are reported as
+                    unverifiable unless the caller has access
+  R3 state truth    registered state matches observed canonical CATALOG.yaml
+                    counts; when CATALOG.yaml is absent but entity YAML
+                    records exist, report an indeterminate declaration
+                    state rather than misclassifying the catalogue as empty
   R4 ownership      every metamodel entity allocated to a registered repo
                     appears in that repo's register entities list
   R5 directory-size no tracked directory holds 800+ entries (the §4 shard
@@ -133,11 +135,24 @@ def _read_index(token: str | None, repo: str):
     return _b64.b64decode(content).decode("utf-8", errors="replace"), None
 
 
+def _is_private_access_denial(reg: dict, error: str | None) -> bool:
+    """Whether an API 403/404 is an expected visibility limitation.
+
+    GitHub deliberately returns 404 for private repositories when the
+    caller lacks access. The register's explicit visibility declaration
+    lets R2 report this as unverifiable rather than asserting non-existence.
+    A successful API response still verifies the repository normally.
+    """
+    return reg.get("visibility") == "private" and error in {"HTTP 403", "HTTP 404"}
+
+
 def _entity_file_count(token: str | None, repo: str):
     """Count entity YAML blobs under entities/ from the same tree (cross-check)."""
     tree, err = _get(f"{GITHUB_API}/repos/{ORG}/{repo}/git/trees/main?recursive=1", token, as_json=True)
     if tree is None:
         return None, err
+    if tree.get("truncated"):
+        return None, "trees: truncated"
     entries = tree.get("tree") or []
     return sum(
         1 for e in entries
@@ -304,6 +319,13 @@ def main() -> int:
             if api is None:
                 if reg.get("state") == "missing":
                     continue
+                if _is_private_access_denial(reg, err):
+                    print(
+                        f"WARN: R2 unverifiable: {repo} is registered as private, "
+                        f"but GitHub returned {err}; repository existence and "
+                        f"downstream checks require an authorized token"
+                    )
+                    continue
                 findings.append(f"R2: registered repo {repo} does not exist (state says {reg.get('state')!r})")
                 continue
             if reg.get("state") == "missing":
@@ -357,6 +379,26 @@ def main() -> int:
             cat_text, err = _read_index(token, repo)
             canonical = 0
             if cat_text == "ABSENT":
+                # A populated entity tree without the standard index is not
+                # an empty catalogue. Record its presence, but do not infer
+                # canonical/admission semantics from file existence alone.
+                # Owner-confirmed declaration adapters are handled by the
+                # CR-024 validator; until then R3 is explicitly indeterminate.
+                file_count, ferr = _entity_file_count(token, repo)
+                if file_count is None:
+                    print(
+                        f"WARN: R3 indeterminate: {repo} has no CATALOG.yaml "
+                        f"and its entity-tree census failed ({ferr})"
+                    )
+                    continue
+                if file_count > 0:
+                    print(
+                        f"WARN: R3 indeterminate: {repo} has no CATALOG.yaml "
+                        f"but contains {file_count} entity-tree YAML files; "
+                        f"canonical/admission state is not inferred from "
+                        f"file presence and requires owner-confirmed semantics"
+                    )
+                    continue
                 canonical = 0
             elif cat_text is None:
                 findings.append(f"R3: {repo} index unreadable ({err})")
