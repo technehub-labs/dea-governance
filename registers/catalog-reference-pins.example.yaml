@@ -11,3 +11,20 @@ catalogs:
       version: "1.1.0"
       commit: "89abcdef0123456789abcdef0123456789abcdef"
       path: snapshots/skills-current
+
+  # Optional per-catalogue adapter for a non-standard authoritative index:
+  # declaration:
+  #   path: indexes/catalog-index.yaml
+  #   entities_path: registry.records
+  #   id_field: key
+  #   lifecycle_field: lifecycle
+  #   admission_field: admission
+
+# Optional consumer source scan policy. Keep exclusions exact and narrow.
+source_scan:
+  extensions: [".yaml", ".yml"]
+  exclude_paths:
+    - docs/archived-reference-fixtures.yaml
+  exclude_globs:
+    - examples/fixtures/*.yaml
+    - generated/reports/*.yml

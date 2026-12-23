@@ -38,3 +38,45 @@ python registers/check_cross_catalog_refs.py --pins path/to/pins.yaml --consumer
 ```
 
 The reusable workflow prepares exact snapshots from the manifest before invoking the offline validator. The manifest must be owner-maintained and contain verified full commit SHAs; mutable branch names and unverified tags are rejected.
+
+
+## Catalogue declaration adapters
+
+The pin manifest may provide a `declaration` mapping per catalogue. This allows a governed catalogue whose authoritative entity declaration is not stored in the standard root `CATALOG.yaml` layout to be validated without guessing its structure.
+
+Supported selectors are:
+
+- `path`: declaration file relative to the snapshot root (default: `CATALOG.yaml`).
+- `entities_path`: dot-separated mapping path to the entity list (default: `catalog.entities`).
+- `id_field`: entity identifier field (default: `id`).
+- `lifecycle_field`: record lifecycle field (default: `lifecycle_status`).
+- `admission_field`: authoritative admission field, taking precedence when present (default: `state`).
+
+The declaration file must exist inside the immutable snapshot. The selected entity collection must be a list. A declaration adapter is configuration for reading an existing authoritative surface; it does not make a non-authoritative file authoritative. The catalogue owner must identify and maintain the correct surface and field mapping.
+
+Example:
+
+~~~yaml
+declaration:
+  path: indexes/catalog-index.yaml
+  entities_path: registry.records
+  id_field: key
+  lifecycle_field: lifecycle
+  admission_field: admission
+~~~
+
+## Source scan boundaries
+
+The consumer scan defaults to YAML and YML files and retains built-in exclusions for repository metadata and generated/research/build areas. A pin manifest can add explicit, repository-relative exclusions:
+
+~~~yaml
+source_scan:
+  extensions: [".yaml", ".yml"]
+  exclude_paths:
+    - docs/archived-reference-fixtures.yaml
+  exclude_globs:
+    - examples/fixtures/*.yaml
+    - generated/reports/*.yml
+~~~
+
+Exclusions are deliberately narrow and path-based. Absolute paths and parent-directory traversal are rejected. They do not suppress references by identifier prefix, field name, or broad semantic category. The catalogue declaration files are not scanned as consumer artifacts. Exclusion decisions should be reviewed and retained as evidence in the consumer's pin manifest.
