@@ -139,3 +139,60 @@ artifacts:
     id: 17632337690
     url: https://github.com/technehub-labs/dea-governance/actions/runs/51261639082/artifacts/17632337690
     sha256: 420a758eaf101060afe6b56f7bd184de4d15aa73202952d0144bea19713a06c8
+
+post_merge_consumer_adoptions:
+  application_components_consumed_by_integration_interfaces:
+    consumer_repository: technehub-labs/dea-catalog-integration-interfaces
+    pull_request: https://github.com/technehub-labs/dea-catalog-integration-interfaces/pull/13
+    merged_commit: 115775732e20d14e025eccda153018d31c8fd444
+    workflow:
+      run_id: 51265607746
+      url: https://github.com/technehub-labs/dea-catalog-integration-interfaces/actions/runs/51265607746
+      conclusion: success
+      job: cr-024
+      job_id: 158357857479
+    consumer_scan:
+      references: 0
+      findings: 0
+      errors: 0
+      warnings: 0
+    controlled_real_record_probe:
+      target_catalog: urn:opendea:catalog:application-components
+      target_entity: dea:information-system-component-identity-broker
+      references: 1
+      findings: 0
+      errors: 0
+      warnings: 0
+      lifecycle: active
+      historical_resolution: resolved
+      rooted_identity_preserved: true
+      revalidation_required: false
+    artifact:
+      id: 17634346486
+      name: cr024-application-components-consumer-acceptance
+      url: https://github.com/technehub-labs/dea-catalog-integration-interfaces/actions/runs/51265607746/artifacts/17634346486
+      sha256: 66380723b8b0bb9d3ff47a3e1a12130fbb894411239b2744ae884c6cab278afb
+  system_functions_consumed_by_application_components:
+    consumer_repository: technehub-labs/dea-catalog-application-components
+    pull_request: https://github.com/technehub-labs/dea-catalog-application-components/pull/18
+    merged_commit: 2ea7a07ee3ebe42357cdd732c8a8bdefd3891149
+    workflow:
+      run_id: 51265651336
+      url: https://github.com/technehub-labs/dea-catalog-application-components/actions/runs/51265651336
+      conclusion: success
+      job: cr-024
+      job_id: 158358002616
+    consumer_scan:
+      references: 0
+      findings: 0
+      errors: 0
+      warnings: 0
+    interpretation: >-
+      The scan verifies the consumer's operational pin manifest and exact
+      snapshot preparation. The System Functions snapshot contains planned
+      records only; this does not authorize production references to them.
+    artifact:
+      id: 17634316595
+      name: cr024-system-functions-consumer-acceptance
+      url: https://github.com/technehub-labs/dea-catalog-application-components/actions/runs/51265651336/artifacts/17634316595
+      sha256: df100470f68a4be71d1649f776baf3140a8b2e692d153e2477f48caf8096d91a
