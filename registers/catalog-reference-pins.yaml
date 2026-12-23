@@ -2,6 +2,51 @@
 # Labels identify immutable Git revisions; they are not published release tags.
 schema_version: "1.0.0"
 catalogs:
+  urn:opendea:catalog:application-components:
+    repository: technehub-labs/dea-catalog-application-components
+    owner_confirmation:
+      status: confirmed
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-application-components/issues/16#issuecomment-7977893419
+    declaration:
+      records_glob: entities/v1-alpha/components/*/components/*/component.yaml
+      id_field: id
+      lifecycle_field: status
+      admission_field: null
+    pinned:
+      version: snapshot-2026-12-23
+      commit: 8a688a168b3e5c7ba244801d186eb0dfc408aaa4
+      path: snapshots/application-components-pinned
+    current:
+      version: snapshot-2026-12-23
+      commit: 8a688a168b3e5c7ba244801d186eb0dfc408aaa4
+      path: snapshots/application-components-current
+
+  urn:opendea:catalog:system-functions:
+    repository: technehub-labs/dea-catalog-system-functions
+    owner_confirmation:
+      status: confirmed
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-system-functions/issues/25#issuecomment-7978213034
+    declaration:
+      paths_from_index: entities/v1-alpha/index.yaml
+      index_entries_path: domains
+      index_file_field: index
+      entities_path: functions
+      id_field: id
+      lifecycle_field: lifecycle_status
+      admission_field: null
+    pinned:
+      version: v1-alpha/index-1.3
+      commit: 0bf44e27587a969481f7fdd2259c8f3b26d4a998
+      path: snapshots/system-functions-pinned
+    current:
+      version: v1-alpha/index-1.3
+      commit: 0bf44e27587a969481f7fdd2259c8f3b26d4a998
+      path: snapshots/system-functions-current
+
   urn:opendea:catalog:information-system-services:
     repository: technehub-labs/dea-catalog-information-system-services
     owner_confirmation:
@@ -49,4 +94,6 @@ catalogs:
 source_scan:
   extensions: [".yaml", ".yml"]
   exclude_paths: []
-  exclude_globs: []
+  exclude_globs:
+    - ".governance/**"
+    - "governance/cr-024/**"
