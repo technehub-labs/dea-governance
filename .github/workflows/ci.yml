@@ -84,3 +84,15 @@ jobs:
         run: pip install pyyaml pytest
       - name: Cross-catalog validator unit tests (CR-024 / EGV-013)
         run: python3 -m pytest -q registers/test_check_cross_catalog_refs.py
+
+  pin-manifest-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install pyyaml pytest
+      - name: Pin manifest preflight unit tests (CR-024)
+        run: python3 -m pytest -q registers/test_validate_catalog_reference_pins.py
