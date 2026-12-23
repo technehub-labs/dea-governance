@@ -5,6 +5,7 @@ scope:
   - system-functions
   - information-system-services
   - integration-interfaces
+  - concepts
 result: passed
 execution:
   repository: technehub-labs/dea-governance
@@ -63,6 +64,22 @@ snapshots:
       label: git-814d17c1825abc6c7adbc7f729aef85db91013a3
       commit: 814d17c1825abc6c7adbc7f729aef85db91013a3
       checkout_verified: true
+  concepts:
+    repository: technehub-labs/dea-catalog-concepts
+    owner_approval: https://github.com/technehub-labs/dea-catalog-concepts/issues/11#issuecomment-7982637702
+    pinned:
+      label: unreleased
+      commit: dad90eb800dafc138767f58872dabaf3e73eb1ff
+      checkout_verified: true
+    current:
+      label: unreleased
+      commit: dad90eb800dafc138767f58872dabaf3e73eb1ff
+      checkout_verified: true
+    interpretation: >-
+      Same-revision bootstrap pair explicitly approved by the catalogue owner.
+      The label is a governance traceability label, not a published release.
+      The catalogue remains proposed; this baseline does not authorise
+      production consumption.
 consumer_validation:
   system_functions_baseline:
     repository: technehub-labs/dea-catalog-system-functions
