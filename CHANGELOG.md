@@ -6,7 +6,7 @@ All notable changes to this repository are documented here. Format follows [Keep
 
 ### CR-024 implementation tranche
 
-Adds stable canonical catalog identities to all 54 portfolio entries; an offline validator for exact five-key catalog references; immutable pinned/current snapshot verification; distinct historical-resolution and continued-use results; focused unit tests; a snapshot-preparation helper; a reusable CI workflow; and implementation documentation. This is the initial implementation tranche: catalog-owner pin manifests, source-surface policy refinements, reproducible pilot evidence and Agentic-Operation runtime-independence assurance remain adoption and assurance work.
+Adds stable canonical catalog identities to all 54 portfolio entries; an offline validator for exact five-key catalog references; immutable pinned/current snapshot verification; distinct historical-resolution and continued-use results; declaration adapters for single-file, multi-file and record-per-file catalogues; source-scan exclusions; and an owner-confirmed pin-manifest preflight. The preflight binds each canonical catalogue identity to the portfolio-owned repository, requires owner evidence for declaration authority and lifecycle semantics, and rejects mutable revisions and unsafe or duplicate snapshot paths. This remains an implementation and adoption tranche: production manifests, owner confirmations, reproducible pilot evidence and Agentic-Operation runtime-independence assurance remain outstanding.
 
 
 ### CR-024: Cross-Catalog Referential-Integrity Validator
