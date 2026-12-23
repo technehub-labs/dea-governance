@@ -144,7 +144,7 @@ The confirmed lifecycle/approval combinations are:
 | deprecated | approved | valid | no; existing references require migration/continuity handling |
 | retired | approved | valid | no; historical resolution only |
 
-Every other pairing is non-conforming and fails validation. Missing approval status is also non-conforming. The validator records lifecycle and approval separately in temporal evidence, checks the pinned pair for historical eligibility, and assesses the current pair for continued-use revalidation. It does not silently normalise an incompatible pair.
+The two fields are validated independently against their respective schema-controlled enumerations; no cross-field pairing is imposed by the catalogue schema. Only the `active` plus `approved` conjunction is eligible for a new production reference. Other schema-valid combinations remain valid record states but are not referenceable for new production use. Missing or unknown values fail conformance. The validator records lifecycle and approval separately in temporal evidence, checks the pinned pair for historical eligibility, and assesses the current pair for continued-use revalidation.
 
 The Integration Interfaces owner confirmation is recorded in `registers/catalog-reference-adoption.yaml`. The observed current source commit is recorded there as evidence, not as a production pin. The catalogue has no published release tag; `v1-alpha` identifies the record layout, not a release. Production preflight remains blocked until the owner approves both the historical pinned version/revision and current version/revision pair.
 
