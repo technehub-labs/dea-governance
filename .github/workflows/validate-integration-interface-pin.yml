@@ -55,9 +55,10 @@ jobs:
           assert summary["record_count"] == 627, summary
           assert summary["unique_id_count"] == 627, summary
           assert summary["pair_counts"] == {"active/proposed": 627}, summary
-          assert summary["nonconformant_pair_count"] == 627, summary
+          assert summary["nonconformant_pair_count"] == 0, summary
+          assert summary["conformant_but_not_production_referenceable_count"] == 627, summary
           assert summary["production_referenceable_count"] == 0, summary
-          print("PASS: all 627 records are active/proposed; none are production-referenceable under the confirmed matrix.")
+          print("PASS: all 627 records are conformant active/proposed states; none are production-referenceable under the confirmed matrix.")
           PY
       - name: Verify expected production-eligibility rejection against real source record
         shell: bash
