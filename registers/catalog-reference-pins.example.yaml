@@ -28,3 +28,34 @@ source_scan:
   exclude_globs:
     - examples/fixtures/*.yaml
     - generated/reports/*.yml
+
+
+# Observed non-standard declaration adapter examples.
+# These are configuration patterns, not active pins; owners must supply
+# exact pinned/current versions, full commit SHAs and local snapshot paths.
+#
+# Information System Components:
+#   urn:opendea:catalog:application-components:
+#     repository: technehub-labs/dea-catalog-application-components
+#     declaration:
+#       paths_glob: entities/v1-alpha/components/*/index.yaml
+#       entities_path: components
+#       id_field: id
+#       lifecycle_field: status
+#
+# Concepts:
+#   urn:opendea:catalog:concepts:
+#     repository: technehub-labs/dea-catalog-concepts
+#     declaration:
+#       records_glob: entities/concepts/*.yaml
+#       id_field: id
+#       lifecycle_field: lifecycle.status
+#
+# System Functions:
+#   urn:opendea:catalog:system-functions:
+#     repository: technehub-labs/dea-catalog-system-functions
+#     declaration:
+#       paths_glob: entities/v1-alpha/domains/*/index.yaml
+#       entities_path: functions
+#       id_field: id
+#       lifecycle_field: lifecycle_status

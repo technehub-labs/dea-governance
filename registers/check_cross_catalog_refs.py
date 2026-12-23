@@ -46,31 +46,59 @@ def nested_value(doc: Any, dotted: str):
 
 def index(path: Path, declaration: dict | None = None):
     declaration = declaration or {}
-    index_path = declaration.get("path", "CATALOG.yaml")
+    selectors = [key for key in ("path", "paths_glob", "records_glob") if declaration.get(key)]
+    if len(selectors) > 1:
+        raise ValueError("declaration must select exactly one of path, paths_glob or records_glob")
+    selector = selectors[0] if selectors else "path"
+    selector_value = declaration.get(selector, "CATALOG.yaml")
     entities_path = declaration.get("entities_path", "catalog.entities")
     id_field = declaration.get("id_field", "id")
     lifecycle_field = declaration.get("lifecycle_field", "lifecycle_status")
     admission_field = declaration.get("admission_field", "state")
     if not all(isinstance(x, str) and x.strip() for x in
-               (index_path, entities_path, id_field, lifecycle_field, admission_field)):
-        raise ValueError("declaration path and field selectors must be non-empty strings")
-    file_path = (path / index_path).resolve()
-    if not file_path.is_relative_to(path.resolve()):
-        raise ValueError("declaration path escapes snapshot root")
-    if not file_path.is_file():
-        raise ValueError(f"declaration file not found: {index_path}")
-    doc = read_yaml(file_path) or {}
-    rows = nested_value(doc, entities_path)
-    if not isinstance(rows, list):
-        raise ValueError(f"declaration entities_path '{entities_path}' must select a list")
+               (selector_value, id_field, lifecycle_field)) or not isinstance(entities_path, str):
+        raise ValueError("declaration selectors and field names must be valid strings")
+    if admission_field is not None and (not isinstance(admission_field, str) or not admission_field.strip()):
+        raise ValueError("admission_field must be a non-empty dotted path or null")
+    root = path.resolve()
+    if selector == "path":
+        candidates = [(root / selector_value).resolve()]
+    else:
+        pattern = PurePosixPath(selector_value)
+        if pattern.is_absolute() or ".." in pattern.parts:
+            raise ValueError("declaration glob must stay within snapshot root")
+        candidates = sorted((p.resolve() for p in root.glob(selector_value) if p.is_file()))
+    if not candidates:
+        raise ValueError(f"declaration selector matched no files: {selector_value}")
     result = {}
-    for row in rows:
-        if not isinstance(row, dict) or not isinstance(row.get(id_field), str):
-            continue
-        normalized = dict(row)
-        normalized["_xref_lifecycle"] = row.get(admission_field, row.get(lifecycle_field, ""))
-        result[row[id_field]] = normalized
-    return result, {"declaration_file": index_path, "entities_path": entities_path}
+    used = []
+    for file_path in candidates:
+        if not file_path.is_relative_to(root):
+            raise ValueError(f"declaration file escapes snapshot root: {file_path}")
+        if not file_path.is_file():
+            raise ValueError(f"declaration file not found: {file_path}")
+        doc = read_yaml(file_path) or {}
+        if selector == "records_glob":
+            rows = [doc]
+        else:
+            rows = nested_value(doc, entities_path)
+            if not isinstance(rows, list):
+                raise ValueError(f"declaration entities_path '{entities_path}' must select a list in {file_path}")
+        for row in rows:
+            if not isinstance(row, dict) or not isinstance(row.get(id_field), str):
+                continue
+            normalized = dict(row)
+            try:
+                lifecycle = nested_value(row, admission_field) if admission_field else nested_value(row, lifecycle_field)
+            except ValueError:
+                lifecycle = nested_value(row, lifecycle_field)
+            normalized["_xref_lifecycle"] = lifecycle
+            entity_id = row[id_field]
+            if entity_id in result:
+                raise ValueError(f"duplicate entity id '{entity_id}' across declaration files")
+            result[entity_id] = normalized
+        used.append(file_path.relative_to(root).as_posix())
+    return result, {"declaration_files": used, "selector": selector, "entities_path": entities_path if selector != "records_glob" else None}
 
 def walk(value: Any, at="$"):
     if isinstance(value,dict):

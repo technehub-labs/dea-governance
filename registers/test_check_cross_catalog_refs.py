@@ -2,7 +2,7 @@
 import subprocess
 from pathlib import Path
 import yaml
-from check_cross_catalog_refs import validate, source_refs
+from check_cross_catalog_refs import validate, source_refs, index
 
 def snapshot(path, lifecycle="active", entity="skills:skill-demo", admission_state=None):
     path.mkdir(parents=True)
@@ -137,3 +137,60 @@ def test_source_scan_rejects_exclusion_path_escape(tmp_path):
         assert "stay within consumer root" in str(exc)
     else:
         raise AssertionError("path traversal exclusion was accepted")
+
+
+def test_paths_glob_adapter_combines_domain_indexes(tmp_path):
+    for domain, entity_id in [("network", "dea:component-network"), ("data", "dea:component-data")]:
+        folder=tmp_path/"entities"/"v1-alpha"/"components"/domain
+        folder.mkdir(parents=True)
+        (folder/"index.yaml").write_text(yaml.safe_dump({
+            "components": [{"id": entity_id, "status": "active"}]
+        }))
+    rows, meta=index(tmp_path, {
+        "paths_glob":"entities/v1-alpha/components/*/index.yaml",
+        "entities_path":"components",
+        "id_field":"id",
+        "lifecycle_field":"status"
+    })
+    assert set(rows)=={"dea:component-network","dea:component-data"}
+    assert all(row["_xref_lifecycle"]=="active" for row in rows.values())
+    assert len(meta["declaration_files"])==2
+
+def test_records_glob_adapter_reads_nested_lifecycle(tmp_path):
+    folder=tmp_path/"entities"/"concepts"
+    folder.mkdir(parents=True)
+    (folder/"one.yaml").write_text(yaml.safe_dump({
+        "id":"dea:concept-one","lifecycle":{"status":"active"}
+    }))
+    (folder/"two.yaml").write_text(yaml.safe_dump({
+        "id":"dea:concept-two","lifecycle":{"status":"deprecated"}
+    }))
+    rows, meta=index(tmp_path, {
+        "records_glob":"entities/concepts/*.yaml",
+        "id_field":"id",
+        "lifecycle_field":"lifecycle.status"
+    })
+    assert rows["dea:concept-one"]["_xref_lifecycle"]=="active"
+    assert rows["dea:concept-two"]["_xref_lifecycle"]=="deprecated"
+    assert meta["selector"]=="records_glob"
+
+def test_declaration_adapter_rejects_duplicate_ids_across_files(tmp_path):
+    folder=tmp_path/"indexes"
+    folder.mkdir()
+    for name in ("a.yaml","b.yaml"):
+        (folder/name).write_text(yaml.safe_dump({"items":[{"id":"dea:duplicate","status":"active"}]}))
+    try:
+        index(tmp_path, {"paths_glob":"indexes/*.yaml","entities_path":"items",
+                         "id_field":"id","lifecycle_field":"status"})
+    except ValueError as exc:
+        assert "duplicate entity id" in str(exc)
+    else:
+        raise AssertionError("duplicate entity id was accepted")
+
+def test_declaration_adapter_rejects_glob_path_escape(tmp_path):
+    try:
+        index(tmp_path, {"records_glob":"../outside/*.yaml"})
+    except ValueError as exc:
+        assert "stay within snapshot root" in str(exc)
+    else:
+        raise AssertionError("declaration glob path traversal was accepted")
