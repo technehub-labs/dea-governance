@@ -1,0 +1,41 @@
+schema_version: "1.0.0"
+acceptance_id: CR-024-ISS-2026-12-23
+scope: information-system-services
+result: passed
+execution:
+  repository: technehub-labs/dea-governance
+  workflow: ci
+  run_id: 51243206799
+  url: https://github.com/technehub-labs/dea-governance/actions/runs/51243206799
+  event: pull_request
+  tested_commit: 325ae37c33e7a1e0f7645d2f5bc838dce440153b
+  conclusion: success
+preflight:
+  manifest: registers/catalog-reference-pins.yaml
+  result: valid
+snapshots:
+  pinned:
+    label: snapshot-2026-12-15
+    commit: d06806e6fe2d1083bb90f9727368528476668bc2
+    checkout_verified: true
+  current:
+    label: snapshot-2026-12-23
+    commit: 7e54586dfb7ff4148d65b561c6707cef9b6660ea
+    checkout_verified: true
+consumer:
+  repository: technehub-labs/dea-catalog-system-functions
+  commit: 0bf44e27587a969481f7fdd2259c8f3b26d4a998
+  validator: CR-024
+  summary:
+    references: 0
+    findings: 0
+    errors: 0
+    warnings: 0
+  interpretation: >-
+    The consumer scan completed cleanly but discovered no catalog_ref blocks.
+    No production service reference was exercised or accepted by this run.
+artifact:
+  name: iss-consumer-xref-acceptance
+  id: 17623594443
+  url: https://github.com/technehub-labs/dea-governance/actions/runs/51243206799/artifacts/17623594443
+  sha256: e2ea5b00d866492e192d8bbae695d50833914dd9442492274e6f8a44a303aa07

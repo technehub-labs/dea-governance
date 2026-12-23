@@ -85,6 +85,48 @@ jobs:
       - name: Cross-catalog validator unit tests (CR-024 / EGV-013)
         run: python3 -m pytest -q registers/test_check_cross_catalog_refs.py
 
+
+  iss-snapshot-acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the initial System Functions consumer baseline
+        uses: actions/checkout@v4
+        with:
+          repository: technehub-labs/dea-catalog-system-functions
+          ref: 0bf44e27587a969481f7fdd2259c8f3b26d4a998
+          path: .consumer
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validator dependency
+        run: python -m pip install pyyaml
+      - name: Validate operational pin manifest
+        run: python registers/validate_catalog_reference_pins.py --pins registers/catalog-reference-pins.yaml
+      - name: Prepare exact historical and current ISS snapshots
+        run: python registers/prepare_catalog_snapshots.py --pins registers/catalog-reference-pins.yaml
+      - name: Run consumer validator against actual ISS snapshots
+        run: |
+          python registers/check_cross_catalog_refs.py \
+            --pins registers/catalog-reference-pins.yaml \
+            --consumer-root .consumer \
+            --report iss-consumer-xref-report.json
+      - name: Summarize ISS consumer validation
+        run: |
+          python - <<'PY'
+          import json
+          report = json.load(open("iss-consumer-xref-report.json", encoding="utf-8"))
+          print(json.dumps(report["summary"], indent=2, sort_keys=True))
+          if report["summary"]["errors"]:
+              raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iss-consumer-xref-acceptance
+          path: iss-consumer-xref-report.json
+          if-no-files-found: error
+
   pin-manifest-preflight:
     runs-on: ubuntu-latest
     steps:
