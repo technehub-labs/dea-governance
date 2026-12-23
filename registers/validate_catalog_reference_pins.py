@@ -137,9 +137,18 @@ def validate(manifest: dict[str, Any], portfolio: dict[str, Any], manifest_path:
         if not isinstance(declaration, dict):
             fail(errors, where, "declaration must be a mapping")
             declaration = {}
-        selectors = [key for key in ("path", "paths_glob", "records_glob") if declaration.get(key)]
+        selectors = [key for key in ("path", "paths_glob", "records_glob", "paths_from_index") if declaration.get(key)]
         if len(selectors) > 1:
-            fail(errors, where, "declaration may specify only one of path, paths_glob or records_glob")
+            fail(errors, where, "declaration may specify only one of path, paths_glob, records_glob or paths_from_index")
+        if declaration.get("paths_from_index"):
+            for key, default in (("index_entries_path", "domains"), ("index_file_field", "index")):
+                value = declaration.get(key, default)
+                if not isinstance(value, str) or not value.strip():
+                    fail(errors, where, f"declaration.{key} must be a non-empty string")
+            index_path = PurePosixPath(declaration["paths_from_index"])
+            if index_path.is_absolute() or ".." in index_path.parts:
+                fail(errors, where, "declaration.paths_from_index must stay within the snapshot")
+
         for key in ("entities_path", "id_field", "lifecycle_field"):
             value = declaration.get(key)
             if value is not None and (not isinstance(value, str) or not value.strip()):

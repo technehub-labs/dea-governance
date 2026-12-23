@@ -428,3 +428,77 @@ def test_iss_current_approval_change_requires_revalidation_not_identity_invalida
     assert ref["current_approval_status"] == "under_review"
     assert any(item["rule"] == "XREF-003" and item["severity"] == "warning" for item in report["findings"])
     assert report["summary"]["errors"] == 0
+
+
+def test_paths_from_root_index_uses_only_enumerated_domain_indexes(tmp_path):
+    base = tmp_path / "entities" / "v1-alpha"
+    (base / "domains" / "identity").mkdir(parents=True)
+    (base / "domains" / "payments").mkdir(parents=True)
+    (base / "domains" / "unlisted").mkdir(parents=True)
+    (base / "index.yaml").write_text(yaml.safe_dump({
+        "version": "1.3",
+        "domains": [
+            {"code": "ISF-01", "index": "domains/identity/index.yaml"},
+            {"code": "ISF-02", "index": "domains/payments/index.yaml"},
+        ],
+    }))
+    (base / "domains" / "identity" / "index.yaml").write_text(yaml.safe_dump({
+        "functions": [{"id": "dea:isf-identity", "lifecycle_status": "planned"}]
+    }))
+    (base / "domains" / "payments" / "index.yaml").write_text(yaml.safe_dump({
+        "functions": [{"id": "dea:isf-payments", "lifecycle_status": "active"}]
+    }))
+    (base / "domains" / "unlisted" / "index.yaml").write_text(yaml.safe_dump({
+        "functions": [{"id": "dea:isf-unlisted", "lifecycle_status": "active"}]
+    }))
+    rows, meta = index(tmp_path, {
+        "paths_from_index": "entities/v1-alpha/index.yaml",
+        "index_entries_path": "domains",
+        "index_file_field": "index",
+        "entities_path": "functions",
+        "id_field": "id",
+        "lifecycle_field": "lifecycle_status",
+        "admission_field": None,
+    })
+    assert set(rows) == {"dea:isf-identity", "dea:isf-payments"}
+    assert "dea:isf-unlisted" not in rows
+    assert meta["index_manifest"] == "entities/v1-alpha/index.yaml"
+    assert len(meta["declaration_files"]) == 2
+
+
+def test_paths_from_root_index_rejects_escaping_domain_path(tmp_path):
+    base = tmp_path / "entities" / "v1-alpha"
+    base.mkdir(parents=True)
+    (base / "index.yaml").write_text(yaml.safe_dump({"domains": [{"index": "../../outside/index.yaml"}]}))
+    try:
+        index(tmp_path, {
+            "paths_from_index": "entities/v1-alpha/index.yaml",
+            "index_entries_path": "domains",
+            "index_file_field": "index",
+            "entities_path": "functions",
+            "id_field": "id",
+            "lifecycle_field": "lifecycle_status",
+            "admission_field": None,
+        })
+    except ValueError as exc:
+        assert "must stay within snapshot root" in str(exc)
+    else:
+        raise AssertionError("escaping root-index path was accepted")
+
+
+def test_paths_from_root_index_rejects_duplicate_domain_path(tmp_path):
+    base = tmp_path / "entities" / "v1-alpha"
+    (base / "domains" / "identity").mkdir(parents=True)
+    (base / "index.yaml").write_text(yaml.safe_dump({"domains": [
+        {"index": "domains/identity/index.yaml"}, {"index": "domains/identity/index.yaml"}]}))
+    (base / "domains" / "identity" / "index.yaml").write_text(yaml.safe_dump({
+        "functions": [{"id": "dea:isf-identity", "lifecycle_status": "planned"}]}))
+    try:
+        index(tmp_path, {
+            "paths_from_index": "entities/v1-alpha/index.yaml",
+            "entities_path": "functions", "id_field": "id",
+            "lifecycle_field": "lifecycle_status", "admission_field": None})
+    except ValueError as exc:
+        assert "duplicate declaration index entry" in str(exc)
+    else:
+        raise AssertionError("duplicate root-index entry was accepted")

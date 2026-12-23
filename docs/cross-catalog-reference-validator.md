@@ -93,6 +93,7 @@ Some catalogue families publish their authoritative declaration across multiple 
 - `path`: one declaration file containing an entity list (default `CATALOG.yaml`).
 - `paths_glob`: multiple declaration files, each containing an entity list at `entities_path`.
 - `records_glob`: multiple files where each file is one entity record; `entities_path` is not used.
+- `paths_from_index`: a root index enumerates the complete set of domain-index files; only those paths are read.
 
 All matched files must remain within the immutable snapshot. Empty matches and duplicate entity identifiers are errors. Dotted field paths are supported for nested lifecycle values. The configured lifecycle field is read from each declaration row; `admission_field` defaults to `state` and takes precedence when present. Set it to null only when the declaration surface has no separate admission field.
 
@@ -103,7 +104,7 @@ Repository inspection identifies the following declaration surfaces. The Concept
 | Catalogue | Observed declaration surface | Candidate selector |
 |---|---|---|
 | Information System Components | Domain-level indexes under `entities/v1-alpha/components/*/index.yaml`; each contains `components` rows with `id` and `status`. | `paths_glob`, `entities_path: components`, `lifecycle_field: status` |
-| System Functions | Domain-level indexes under `entities/v1-alpha/domains/*/index.yaml`; each contains `functions` rows with `id` and `lifecycle_status`. | `paths_glob`, `entities_path: functions`, `lifecycle_field: lifecycle_status` |
+| System Functions | Root index `entities/v1-alpha/index.yaml` enumerates the complete domain-index set; each contains `functions` rows with `id` and `lifecycle_status`. | `paths_from_index`, `index_entries_path: domains`, `index_file_field: index`, `entities_path: functions`, `lifecycle_field: lifecycle_status` |
 | Concepts (owner-confirmed) | One record per file under `entities/concepts/*.yaml`; canonical `id`, nested `lifecycle.status`, and no separate admission field. Admission evidence is in `provenance.change_history`. | `records_glob`, `lifecycle_field: lifecycle.status`, `admission_field: null` |
 
 The concepts repository's `reconciliation/target-index.yaml` is a pinned *outbound target snapshot*, not its entity declaration surface; it must not be used as the Concepts entity index.
@@ -165,3 +166,23 @@ declaration:
 The ISS lifecycle and governance approval fields are independent. New production references require both `lifecycle_status: active` and `governance.approval_status: approved`, in addition to the catalogue's own admission and conformance gates. The adapter must not map approval into `admission_field`, because doing so would overwrite lifecycle and erase the conjunctive rule.
 
 The owner-confirmed historical source snapshot is `d06806e6fe2d1083bb90f9727368528476668bc2`. The current `main` observation is `7e54586dfb7ff4148d65b561c6707cef9b6660ea`; comparison shows only the CR-024 declaration and its index were added after the historical snapshot, with no service-record changes. The latter is recorded as an observation, not an approved current pin. Operational preflight remains blocked until the owner approves version labels and the current immutable revision.
+
+
+## Root-index-enumerated declaration adapters
+
+Where a catalogue root index defines the complete set of domain indexes, use `paths_from_index` rather than a broad filesystem glob. The adapter resolves only the paths listed by that root index. Unlisted directories cannot silently become part of the authoritative entity population.
+
+For the Information System Function Catalogue:
+
+~~~yaml
+declaration:
+  paths_from_index: entities/v1-alpha/index.yaml
+  index_entries_path: domains
+  index_file_field: index
+  entities_path: functions
+  id_field: id
+  lifecycle_field: lifecycle_status
+  admission_field: null
+~~~
+
+Each listed path is resolved relative to the root index and must remain within the immutable snapshot. Empty lists, missing files, duplicate paths and path traversal are rejected. The selected `functions` collections are then indexed by `id`. This follows the owner's declared authority boundary rather than inferring completeness from directory layout.

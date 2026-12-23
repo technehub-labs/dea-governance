@@ -64,9 +64,9 @@ def nested_value(doc: Any, dotted: str):
 
 def index(path: Path, declaration: dict | None = None):
     declaration = declaration or {}
-    selectors = [key for key in ("path", "paths_glob", "records_glob") if declaration.get(key)]
+    selectors = [key for key in ("path", "paths_glob", "records_glob", "paths_from_index") if declaration.get(key)]
     if len(selectors) > 1:
-        raise ValueError("declaration must select exactly one of path, paths_glob or records_glob")
+        raise ValueError("declaration must select exactly one of path, paths_glob, records_glob or paths_from_index")
     selector = selectors[0] if selectors else "path"
     selector_value = declaration.get(selector, "CATALOG.yaml")
     entities_path = declaration.get("entities_path", "catalog.entities")
@@ -81,6 +81,38 @@ def index(path: Path, declaration: dict | None = None):
     root = path.resolve()
     if selector == "path":
         candidates = [(root / selector_value).resolve()]
+    elif selector == "paths_from_index":
+        index_rel = PurePosixPath(selector_value)
+        if index_rel.is_absolute() or ".." in index_rel.parts:
+            raise ValueError("declaration index path must stay within snapshot root")
+        index_file = (root / selector_value).resolve()
+        if not index_file.is_relative_to(root) or not index_file.is_file():
+            raise ValueError(f"declaration index file not found within snapshot: {selector_value}")
+        index_doc = read_yaml(index_file) or {}
+        entries_path = declaration.get("index_entries_path", "domains")
+        file_field = declaration.get("index_file_field", "index")
+        if not isinstance(entries_path, str) or not entries_path.strip():
+            raise ValueError("index_entries_path must be a non-empty dotted path")
+        if not isinstance(file_field, str) or not file_field.strip():
+            raise ValueError("index_file_field must be a non-empty field name")
+        entries = nested_value(index_doc, entries_path)
+        if not isinstance(entries, list) or not entries:
+            raise ValueError(f"declaration index entries '{entries_path}' must select a non-empty list")
+        candidates = []
+        seen = set()
+        for entry in entries:
+            if not isinstance(entry, dict) or not isinstance(entry.get(file_field), str) or not entry[file_field].strip():
+                raise ValueError(f"each declaration index entry must contain a non-empty '{file_field}' path")
+            rel = PurePosixPath(entry[file_field])
+            if rel.is_absolute() or ".." in rel.parts:
+                raise ValueError("declaration index entry path must stay within snapshot root")
+            candidate = (index_file.parent / entry[file_field]).resolve()
+            if not candidate.is_relative_to(root):
+                raise ValueError("declaration index entry escapes snapshot root")
+            if candidate in seen:
+                raise ValueError(f"duplicate declaration index entry: {entry[file_field]}")
+            seen.add(candidate)
+            candidates.append(candidate)
     else:
         pattern = PurePosixPath(selector_value)
         if pattern.is_absolute() or ".." in pattern.parts:
@@ -130,7 +162,12 @@ def index(path: Path, declaration: dict | None = None):
                 raise ValueError(f"duplicate entity id '{entity_id}' across declaration files")
             result[entity_id] = normalized
         used.append(file_path.relative_to(root).as_posix())
-    return result, {"declaration_files": used, "selector": selector, "entities_path": entities_path if selector != "records_glob" else None}
+    meta = {"declaration_files": used, "selector": selector,
+            "entities_path": entities_path if selector != "records_glob" else None}
+    if selector == "paths_from_index":
+        meta["index_manifest"] = selector_value
+        meta["index_entries_path"] = declaration.get("index_entries_path", "domains")
+    return result, meta
 
 def walk(value: Any, at="$"):
     if isinstance(value,dict):

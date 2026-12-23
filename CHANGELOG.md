@@ -153,3 +153,12 @@ The org-wide normative CR establishing the 12 EGV-001..012 requirements for enti
 - Added ISS-specific regression tests for active/approved eligibility, active/unapproved rejection, deprecated/approved rejection, and current approval change as a continued-use revalidation signal.
 - Recorded the owner-confirmed historical source SHA and the observed current main SHA separately. The current observation is not represented as an approved pin.
 - Kept operational pin preflight blocked pending owner approval of immutable version labels and the current revision.
+
+
+## 2026-12-23 — System Functions adoption qualification
+
+- Recorded the Information System Function domain owner's confirmation, evidence thread, lifecycle semantics and absence of a separate admission field.
+- Replaced the broad domain-index glob candidate with a root-index-enumerated adapter; only domain indexes named by the authoritative root index are read.
+- Added snapshot-root containment, empty-index, missing-file, duplicate-path and path-traversal safeguards, plus tests that prove unlisted directories are excluded.
+- Recorded the owner-approved `v1-alpha/index-1.3` revision and kept planning/design-time resolution distinct from production referenceability.
+- Preserved the Concepts, Integration Interfaces and Information System Services adoption records and their independent validation behavior.
