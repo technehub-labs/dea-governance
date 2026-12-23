@@ -13,29 +13,58 @@ standard:
 catalogs:
   - catalog_id: urn:opendea:catalog:application-components
     repository: technehub-labs/dea-catalog-application-components
-    adoption_state: awaiting_owner_confirmation
+    adoption_state: owner_confirmed
     owner_evidence:
       issue: https://github.com/technehub-labs/dea-catalog-application-components/issues/16
-      confirmed_by: null
-      confirmed_at: null
-      evidence: null
-    observed_declaration_candidate:
-      selector: paths_glob
-      paths_glob: entities/v1-alpha/components/*/index.yaml
-      entities_path: components
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-application-components/issues/16#issuecomment-7977893419
+    confirmed_declaration:
+      records_glob: entities/v1-alpha/components/*/components/*/component.yaml
       id_field: id
       lifecycle_field: status
       admission_field: null
+    lifecycle_policy:
+      proposed: not_referenceable
+      active: eligible_for_new_references_subject_to_admission_gates
+      deprecated: existing_references_only_with_migration_plan
+      retired: historical_only
+    source_observation:
+      branch: main
+      commit: 8a688a168b3e5c7ba244801d186eb0dfc408aaa4
+      observed_at: '2026-12-23'
+      release_tag: null
+      version_label: v1-alpha-unreleased
+      note: >-
+        Owner-confirmed post-CR-IS-CAT-02G merge baseline. The post-merge SHA is
+        the selected immutable consumer pin; v1-alpha is a catalogue layout
+        designation, not a published release, and index history 1.5 is not a
+        release version.
+    pin_status: awaiting_owner_approved_version_label_and_current_revision
     pin:
       pinned_version: null
-      pinned_commit: null
+      pinned_commit: 8a688a168b3e5c7ba244801d186eb0dfc408aaa4
       current_version: null
       current_commit: null
+    adoption_notes:
+      - >-
+        There is no separate per-record admission field. New target eligibility
+        requires record presence and uniqueness, v2 schema validity, registered
+        domain, structural/semantic/governance conformance passing, active
+        lifecycle status, and a catalogue-wide reference-integrity result of
+        zero unresolved endpoints.
+      - >-
+        A per-record cross_catalogue: partial declaration describes incomplete
+        outgoing relationship coverage; it does not invalidate an otherwise
+        eligible target record and does not resolve any declared forward target.
+      - >-
+        The catalogue index was reconciled to 1,043 records across 10 domains
+        under CR-IS-CAT-02G. The index is an inventory projection, not the
+        authoritative entity declaration surface.
     outstanding:
-      - Confirm authoritative and complete declaration surface.
-      - Confirm identifier and lifecycle field semantics and permitted values.
-      - Confirm whether a separate admission field or rule applies.
-      - Identify owner-approved historical and current revisions.
+      - Assign an owner-approved traceability version label; do not represent v1-alpha or index history 1.5 as a published release.
+      - Approve the current comparison revision and its version label, or explicitly retain the post-merge SHA as both historical and current baseline.
+      - Populate the operational pin pair only after the version labels and current revision are explicitly approved.
 
   - catalog_id: urn:opendea:catalog:concepts
     repository: technehub-labs/dea-catalog-concepts
