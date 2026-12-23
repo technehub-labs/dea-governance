@@ -380,6 +380,32 @@ catalogs:
         Same-revision bootstrap baseline. Historical pin remains immutable;
         current advances only on a separate owner-approved full SHA.
     acceptance_evidence: registers/acceptance-evidence/CR-024-APPROVED-CATALOGUES-2026-12-23.yaml
+    consumer_adoptions:
+      - consumer_repository: technehub-labs/dea-catalog-concepts
+        pull_request: https://github.com/technehub-labs/dea-catalog-concepts/pull/13
+        merged_commit: 203696b2acfe5d0031ce6c18c3900d0fafc8d1a1
+        workflow:
+          run_id: 51284097469
+          url: https://github.com/technehub-labs/dea-catalog-concepts/actions/runs/51284097469
+          conclusion: success
+          job: target-resolution
+          job_id: 158418644258
+        validation:
+          result: passed
+          target_scopes: [dea-catalog-business-capabilities, dea-catalog-business-objects]
+          target_records_indexed: 114
+          automated_tests: 17
+          findings: 0
+          interpretation: >-
+            The Concepts target-resolution gate passed against the owner-approved
+            historical/current snapshots. The existing active Concept-owned
+            defines edge to Customer Management resolves against Business
+            Capabilities. Business Objects is qualified and indexed as an
+            allowed target scope, but no production Concept-to-Business-Object
+            edge is present or manufactured by this adoption.
+        relationship_direction: >-
+          Concept-owned, one-way defines relationship; no target-side
+          back-reference, reverse index or runtime lookup.
     outstanding:
       - A later current comparison revision requires a new owner-approved label and immutable SHA.
 
@@ -424,6 +450,31 @@ catalogs:
         Same-revision bootstrap baseline. Historical pin remains immutable;
         current advances only on a separate owner-approved full SHA.
     acceptance_evidence: registers/acceptance-evidence/CR-024-APPROVED-CATALOGUES-2026-12-23.yaml
+    consumer_adoptions:
+      - consumer_repository: technehub-labs/dea-catalog-concepts
+        pull_request: https://github.com/technehub-labs/dea-catalog-concepts/pull/13
+        merged_commit: 203696b2acfe5d0031ce6c18c3900d0fafc8d1a1
+        workflow:
+          run_id: 51284097469
+          url: https://github.com/technehub-labs/dea-catalog-concepts/actions/runs/51284097469
+          conclusion: success
+          job: target-resolution
+          job_id: 158418644258
+        validation:
+          result: passed
+          target_scope_enabled: true
+          target_records_indexed: 74
+          automated_tests: 17
+          findings: 0
+          production_references: 0
+          interpretation: >-
+            Business Objects is an owner-approved, resolvable target scope.
+            The consumer tests exercise resolution and lifecycle enforcement;
+            there is currently no production Concept-owned defines edge to a
+            Business Object. No such edge was created by this adoption.
+        relationship_direction: >-
+          Any future edge must originate in a Concept record and remain
+          one-way; this entry does not establish a target-side adoption relation.
     outstanding:
       - A later current comparison revision requires a new owner-approved label and immutable SHA.
 

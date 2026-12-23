@@ -96,11 +96,11 @@ snapshots:
     pinned:
       label: git-079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
       commit: 079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
-      checkout_verified: false
+      checkout_verified: true
     current:
       label: git-079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
       commit: 079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
-      checkout_verified: false
+      checkout_verified: true
     interpretation: >-
       Same-revision owner-approved bootstrap pair. Only active Business
       Capability records are eligible for new production references. The
@@ -118,11 +118,11 @@ snapshots:
     pinned:
       label: git-66460446c7e250af303756ada53ccae35372c9ee
       commit: 66460446c7e250af303756ada53ccae35372c9ee
-      checkout_verified: false
+      checkout_verified: true
     current:
       label: git-66460446c7e250af303756ada53ccae35372c9ee
       commit: 66460446c7e250af303756ada53ccae35372c9ee
-      checkout_verified: false
+      checkout_verified: true
     interpretation: >-
       Same-revision owner-approved bootstrap pair. lifecycle_status, not
       current_state or state_history, governs reference eligibility. Only
