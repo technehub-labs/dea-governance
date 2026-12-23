@@ -116,25 +116,36 @@ catalogs:
 
   - catalog_id: urn:opendea:catalog:integration-interfaces
     repository: technehub-labs/dea-catalog-integration-interfaces
-    adoption_state: awaiting_owner_confirmation
+    adoption_state: owner_confirmed
     owner_evidence:
       issue: https://github.com/technehub-labs/dea-catalog-integration-interfaces/issues/11
-      confirmed_by: null
-      confirmed_at: null
-      evidence: null
-    observed_declaration_candidate:
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-integration-interfaces/issues/11#issuecomment-7978269694
+    confirmed_declaration:
       selector: records_glob
       records_glob: entities/v1-alpha/interfaces/*/*/interface.yaml
       id_field: id
       lifecycle_field: lifecycle_status
-      admission_field: governance.approval_status
+      admission_field: null
+      approval_field: governance.approval_status
+    source_observation:
+      branch: main
+      commit: 814d17c1825abc6c7adbc7f729aef85db91013a3
+      observed_at: '2026-12-23'
+      release_tag: null
+      version_label: null
+      note: >-
+        The owner confirmed this immutable main revision as the observed current
+        source revision. The repository has no published release tag; the
+        v1-alpha path segment is a record-layout namespace, not a release version.
+    pin_status: awaiting_owner_approved_revision_pair
     pin:
       pinned_version: null
       pinned_commit: null
       current_version: null
       current_commit: null
     outstanding:
-      - Confirm authoritative and complete interface-record scope.
-      - Confirm identifier and lifecycle semantics and permitted values.
-      - Define approval-status semantics and precedence relative to lifecycle.
-      - Identify owner-approved historical and current revisions.
+      - Select and approve an immutable historical pinned version label and full commit SHA.
+      - Approve the current version label and confirm whether the observed main commit is the current pin.
+      - Populate the operational pin pair only after both version labels and revisions are owner-approved.
