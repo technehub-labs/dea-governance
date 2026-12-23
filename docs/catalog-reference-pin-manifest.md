@@ -69,3 +69,8 @@ The central adoption register records owner confirmations and approved source ba
 The owner has approved `snapshot-2026-12-23` as a governance traceability label for immutable commit `8a688a168b3e5c7ba244801d186eb0dfc408aaa4`. This is **not** a published release, semantic version or Git tag. The same label/SHA is recorded for the historical pin and current comparison because this is the latest `main` commit observed on 2026-12-23; no later catalogue revision was present in the commit history at approval time.
 
 Consumers may now copy this exact pair into their own operational manifests, subject to the confirmed active-only lifecycle and independent admission/conformance gates. A subsequent current revision must receive a new owner-approved traceability label and full SHA; the current target must not float with `main`.
+
+
+### Concepts — owner-approved bootstrap snapshot pair
+
+The catalogue owner approved the same immutable revision for both historical and current views, recorded in [issue #11](https://github.com/technehub-labs/dea-catalog-concepts/issues/11#issuecomment-7982637702). Both use the governance traceability label `unreleased` and commit `dad90eb800dafc138767f58872dabaf3e73eb1ff`. This is not a published release or production-use approval. The catalogue remains `proposed`; only `active` records may be considered for new references, subject to all applicable conformance, scope, relationship and consumer admission gates. A later current comparison revision requires separate explicit approval; the historical baseline does not move implicitly.

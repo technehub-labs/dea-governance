@@ -91,6 +91,27 @@ catalogs:
       commit: "814d17c1825abc6c7adbc7f729aef85db91013a3"
       path: snapshots/integration-interfaces-current
 
+  urn:opendea:catalog:concepts:
+    repository: technehub-labs/dea-catalog-concepts
+    owner_confirmation:
+      status: confirmed
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-concepts/issues/11#issuecomment-7978546209
+    declaration:
+      records_glob: entities/concepts/*.yaml
+      id_field: id
+      lifecycle_field: lifecycle.status
+      admission_field: null
+    pinned:
+      version: unreleased
+      commit: dad90eb800dafc138767f58872dabaf3e73eb1ff
+      path: snapshots/concepts-pinned
+    current:
+      version: unreleased
+      commit: dad90eb800dafc138767f58872dabaf3e73eb1ff
+      path: snapshots/concepts-current
+
 source_scan:
   extensions: [".yaml", ".yml"]
   exclude_paths: []
