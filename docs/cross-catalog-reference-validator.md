@@ -147,3 +147,21 @@ The confirmed lifecycle/approval combinations are:
 Every other pairing is non-conforming and fails validation. Missing approval status is also non-conforming. The validator records lifecycle and approval separately in temporal evidence, checks the pinned pair for historical eligibility, and assesses the current pair for continued-use revalidation. It does not silently normalise an incompatible pair.
 
 The Integration Interfaces owner confirmation is recorded in `registers/catalog-reference-adoption.yaml`. The observed current source commit is recorded there as evidence, not as a production pin. The catalogue has no published release tag; `v1-alpha` identifies the record layout, not a release. Production preflight remains blocked until the owner approves both the historical pinned version/revision and current version/revision pair.
+
+
+## Information System Services adoption
+
+The owner-confirmed ISS declaration uses one authoritative record per file:
+
+~~~yaml
+declaration:
+  records_glob: entities/v1-alpha/services/*/*/service.yaml
+  id_field: id
+  lifecycle_field: lifecycle_status
+  admission_field: null
+  approval_field: governance.approval_status
+~~~
+
+The ISS lifecycle and governance approval fields are independent. New production references require both `lifecycle_status: active` and `governance.approval_status: approved`, in addition to the catalogue's own admission and conformance gates. The adapter must not map approval into `admission_field`, because doing so would overwrite lifecycle and erase the conjunctive rule.
+
+The owner-confirmed historical source snapshot is `d06806e6fe2d1083bb90f9727368528476668bc2`. The current `main` observation is `7e54586dfb7ff4148d65b561c6707cef9b6660ea`; comparison shows only the CR-024 declaration and its index were added after the historical snapshot, with no service-record changes. The latter is recorded as an observation, not an approved current pin. Operational preflight remains blocked until the owner approves version labels and the current immutable revision.
