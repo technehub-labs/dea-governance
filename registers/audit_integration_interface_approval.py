@@ -1,22 +1,17 @@
 #!/usr/bin/env python3
-"""Audit every Integration Interface lifecycle/approval pair in an immutable snapshot."""
+"""Audit lifecycle and approval independently across an immutable II snapshot."""
 from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 from collections import Counter
 from pathlib import Path
 
 import yaml
 
-ALLOWED_APPROVALS = {
-    "proposed": {"proposed", "under_review"},
-    "planned": {"approved"},
-    "active": {"approved"},
-    "deprecated": {"approved"},
-    "retired": {"approved"},
-}
-
+LIFECYCLE_VALUES = {"proposed", "planned", "active", "deprecated", "retired"}
+APPROVAL_VALUES = {"proposed", "under_review", "approved"}
 
 
 def main() -> int:
@@ -46,8 +41,7 @@ def main() -> int:
         governance = row.get("governance") or {}
         approval = governance.get("approval_status") if isinstance(governance, dict) else None
         approval = str(approval or "").strip().lower()
-        pair = f"{lifecycle or '<missing>'}/{approval or '<missing>'}"
-        pair_counts[pair] += 1
+        pair_counts[f"{lifecycle or '<missing>'}/{approval or '<missing>'}"] += 1
 
         if not isinstance(entity_id, str) or not entity_id.strip():
             invalid.append({"path": relative, "reason": "missing canonical id"})
@@ -60,18 +54,15 @@ def main() -> int:
         else:
             ids[entity_id] = relative
 
-        conformant = lifecycle in ALLOWED_APPROVALS and approval in ALLOWED_APPROVALS[lifecycle]
-        production_referenceable = conformant and lifecycle == "active" and approval == "approved"
-        if not conformant:
-            expected = ", ".join(sorted(ALLOWED_APPROVALS.get(lifecycle, set()))) or "supported lifecycle"
+        if lifecycle not in LIFECYCLE_VALUES or approval not in APPROVAL_VALUES:
             invalid.append({
                 "entity_id": entity_id,
                 "path": relative,
                 "lifecycle_status": lifecycle or None,
                 "approval_status": approval or None,
-                "reason": f"approval status '{approval or 'missing'}' is incompatible with lifecycle '{lifecycle or 'missing'}' (expected: {expected})",
+                "reason": "unsupported or missing lifecycle/approval value",
             })
-        elif not production_referenceable:
+        elif not (lifecycle == "active" and approval == "approved"):
             non_production.append({
                 "entity_id": entity_id,
                 "path": relative,
@@ -79,12 +70,13 @@ def main() -> int:
                 "approval_status": approval,
             })
 
+    revision = subprocess.check_output(
+        ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
+    ).strip()
     report = {
         "schema_version": "1.0.0",
         "catalogue": "technehub-labs/dea-catalog-integration-interfaces",
-        "snapshot_revision": __import__("subprocess").check_output(
-            ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
-        ).strip(),
+        "snapshot_revision": revision,
         "declaration_glob": "entities/v1-alpha/interfaces/*/*/interface.yaml",
         "summary": {
             "record_count": len(records),
@@ -105,13 +97,13 @@ def main() -> int:
     print(json.dumps(report["summary"], indent=2, sort_keys=True))
 
     if len(records) != args.expected_record_count:
-        raise SystemExit(
-            f"Expected {args.expected_record_count} interface records; found {len(records)}"
-        )
+        raise SystemExit(f"Expected {args.expected_record_count} interface records; found {len(records)}")
     if duplicate_ids:
         raise SystemExit(f"Found {len(duplicate_ids)} duplicate canonical interface identifiers")
     if len(ids) != len(records):
         raise SystemExit(f"Only {len(ids)} of {len(records)} records have unique canonical identifiers")
+    if invalid:
+        raise SystemExit(f"Found {len(invalid)} records with unsupported or missing lifecycle/approval values")
     return 0
 
 
