@@ -332,3 +332,106 @@ def test_integration_interface_incompatible_pinned_pair_fails(tmp_path):
     report = validate_interface_pair(tmp_path, "active", "under_review", "active", "approved")
     assert report["summary"]["errors"] > 0
     assert any(item["rule"] == "XREF-003" and item["severity"] == "error" for item in report["findings"])
+
+
+def iss_snapshot(path, lifecycle, approval):
+    record_dir = path / "entities" / "v1-alpha" / "services" / "platform" / "identity"
+    record_dir.mkdir(parents=True)
+    (record_dir / "service.yaml").write_text(yaml.safe_dump({
+        "id": "dea:information-system-service-identity",
+        "lifecycle_status": lifecycle,
+        "governance": {"approval_status": approval},
+    }))
+    subprocess.run(["git", "init", "-q", str(path)], check=True)
+    subprocess.run(["git", "-C", str(path), "config", "user.email", "test@example.invalid"], check=True)
+    subprocess.run(["git", "-C", str(path), "config", "user.name", "Test"], check=True)
+    subprocess.run(["git", "-C", str(path), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(path), "commit", "-qm", "ISS snapshot"], check=True)
+    return subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
+
+
+def validate_iss_pair(tmp_path, pinned_lifecycle, pinned_approval, current_lifecycle, current_approval):
+    pin = tmp_path / "pin"
+    current = tmp_path / "current"
+    pin_sha = iss_snapshot(pin, pinned_lifecycle, pinned_approval)
+    current_sha = iss_snapshot(current, current_lifecycle, current_approval)
+    catalog_id = "urn:opendea:catalog:information-system-services"
+    portfolio = {"catalogs": [{
+        "repo": "dea-catalog-information-system-services",
+        "catalog_id": catalog_id,
+    }]}
+    declaration = {
+        "records_glob": "entities/v1-alpha/services/*/*/service.yaml",
+        "id_field": "id",
+        "lifecycle_field": "lifecycle_status",
+        "admission_field": None,
+        "approval_field": "governance.approval_status",
+    }
+    manifest = {"catalogs": {catalog_id: {
+        "repository": "technehub-labs/dea-catalog-information-system-services",
+        "declaration": declaration,
+        "pinned": {"version": "test-pin", "commit": pin_sha, "path": str(pin)},
+        "current": {"version": "test-current", "commit": current_sha, "path": str(current)},
+    }}}
+    consumer = tmp_path / "consumer"
+    consumer.mkdir()
+    ref = {
+        "catalog": catalog_id,
+        "pinned_version": "test-pin",
+        "entity_id": "dea:information-system-service-identity",
+        "lifecycle_status": pinned_lifecycle,
+        "role": "information",
+    }
+    (consumer / "artifact.yaml").write_text(yaml.safe_dump({"dependency": {"catalog_ref": ref}}))
+    manifest_path = tmp_path / "pins.yaml"
+    manifest_path.write_text(yaml.safe_dump(manifest))
+    return validate(portfolio, manifest, consumer, manifest_path)
+
+
+def test_iss_adapter_keeps_lifecycle_and_approval_separate():
+    declaration = {
+        "records_glob": "entities/v1-alpha/services/*/*/service.yaml",
+        "id_field": "id",
+        "lifecycle_field": "lifecycle_status",
+        "admission_field": None,
+        "approval_field": "governance.approval_status",
+    }
+    assert declaration["lifecycle_field"] != declaration["approval_field"]
+    assert declaration["admission_field"] is None
+
+
+def test_iss_active_approved_reference_is_admissible(tmp_path):
+    report = validate_iss_pair(tmp_path, "active", "approved", "active", "approved")
+    ref = report["references"][0]
+    assert report["summary"]["errors"] == 0
+    assert ref["historical_resolution"] == "resolved"
+    assert ref["pinned_authoritative_state"] == "active"
+    assert ref["pinned_approval_status"] == "approved"
+    assert ref["current_authoritative_state"] == "active"
+    assert ref["current_approval_status"] == "approved"
+    assert ref["pinned_state_source"] == "lifecycle_status"
+    assert ref["pinned_approval_source"] == "governance.approval_status"
+
+
+def test_iss_active_but_unapproved_reference_fails(tmp_path):
+    report = validate_iss_pair(tmp_path, "active", "proposed", "active", "approved")
+    assert report["summary"]["errors"] > 0
+    assert any(item["rule"] == "XREF-003" and item["severity"] == "error" for item in report["findings"])
+
+
+def test_iss_approved_but_deprecated_reference_fails_new_adoption(tmp_path):
+    report = validate_iss_pair(tmp_path, "deprecated", "approved", "deprecated", "approved")
+    assert report["summary"]["errors"] > 0
+    assert any(item["rule"] == "XREF-002" and item["severity"] == "error" for item in report["findings"])
+
+
+def test_iss_current_approval_change_requires_revalidation_not_identity_invalidation(tmp_path):
+    report = validate_iss_pair(tmp_path, "active", "approved", "active", "under_review")
+    ref = report["references"][0]
+    assert ref["historical_resolution"] == "resolved"
+    assert ref["rooted_identity_preserved"] is True
+    assert ref["revalidation_required"] is True
+    assert ref["pinned_approval_status"] == "approved"
+    assert ref["current_approval_status"] == "under_review"
+    assert any(item["rule"] == "XREF-003" and item["severity"] == "warning" for item in report["findings"])
+    assert report["summary"]["errors"] == 0
