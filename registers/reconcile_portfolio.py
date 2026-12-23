@@ -151,6 +151,8 @@ def _entity_file_count(token: str | None, repo: str):
     tree, err = _get(f"{GITHUB_API}/repos/{ORG}/{repo}/git/trees/main?recursive=1", token, as_json=True)
     if tree is None:
         return None, err
+    if tree.get("truncated"):
+        return None, "trees: truncated"
     entries = tree.get("tree") or []
     return sum(
         1 for e in entries
