@@ -137,3 +137,12 @@ The org-wide normative CR establishing the 12 EGV-001..012 requirements for enti
 - Added an independent approval-field adapter and conjunctive lifecycle/approval eligibility checks. Approval no longer overwrites record lifecycle.
 - Added regression coverage for the confirmed lifecycle/approval matrix, missing approval values and record-file field extraction.
 - Kept operational pin preflight blocked pending owner approval of both historical and current immutable version/commit pairs; no release label or historical pin was invented.
+
+
+## 2026-12-23 — Information System Services adoption qualification
+
+- Recorded the ISS owner's confirmation of the authoritative one-record-per-file declaration surface, canonical `id`, lifecycle field, and separate governance approval field.
+- Corrected the ISS adapter candidate to use `admission_field: null` and `approval_field: governance.approval_status`; approval must not overwrite lifecycle.
+- Added ISS-specific regression tests for active/approved eligibility, active/unapproved rejection, deprecated/approved rejection, and current approval change as a continued-use revalidation signal.
+- Recorded the owner-confirmed historical source SHA and the observed current main SHA separately. The current observation is not represented as an approved pin.
+- Kept operational pin preflight blocked pending owner approval of immutable version labels and the current revision.
