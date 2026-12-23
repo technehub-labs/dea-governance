@@ -164,7 +164,7 @@ declaration:
 
 The ISS lifecycle and governance approval fields are independent. New production references require both `lifecycle_status: active` and `governance.approval_status: approved`, in addition to the catalogue's own admission and conformance gates. The adapter must not map approval into `admission_field`, because doing so would overwrite lifecycle and erase the conjunctive rule.
 
-The owner-confirmed historical source snapshot is `d06806e6fe2d1083bb90f9727368528476668bc2`. The current `main` observation is `7e54586dfb7ff4148d65b561c6707cef9b6660ea`; comparison shows only the CR-024 declaration and its index were added after the historical snapshot, with no service-record changes. The latter is recorded as an observation, not an approved current pin. Operational preflight remains blocked until the owner approves version labels and the current immutable revision.
+The owner-confirmed historical source snapshot is `d06806e6fe2d1083bb90f9727368528476668bc2`. The catalogue owner has approved the immutable adoption snapshot pair recorded in `registers/catalog-reference-pins.yaml`: historical `snapshot-2026-12-15` and current `snapshot-2026-12-23`. These labels are governance identifiers, not published release tags. Comparison shows only the CR-024 declaration and its index were added after the historical snapshot, with no service-record changes. Both exact commits are fetched and HEAD-verified by the acceptance workflow.
 
 
 ## Operational ISS pin pair and acceptance run
