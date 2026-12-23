@@ -135,16 +135,36 @@ catalogs:
         The owner-confirmed main revision after CR-CON-08 merged. This is an
         immutable reproducibility baseline only; the catalogue has no published
         production release and this observation does not approve production use.
-    pin_status: awaiting_owner_approved_revision_pair
+    baseline_decision:
+      mode: bootstrap_same_revision
+      rationale: >-
+        The catalogue owner explicitly approved the same owner-confirmed,
+        unreleased immutable revision for both historical and current views.
+        This establishes the reproducible baseline without inventing a
+        historical release or implying prior pin history. The historical pin
+        remains immutable; a later current comparison revision requires a
+        separate explicit owner approval.
+    pin_status: approved_bootstrap_baseline
     pin:
-      pinned_version: null
-      pinned_commit: null
-      current_version: null
-      current_commit: null
+      pinned_version: unreleased
+      pinned_commit: dad90eb800dafc138767f58872dabaf3e73eb1ff
+      current_version: unreleased
+      current_commit: dad90eb800dafc138767f58872dabaf3e73eb1ff
+    pin_approval:
+      approved_by: emmanuel-a-otchere
+      approved_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-concepts/issues/11#issuecomment-7982637702
+      version_label_semantics: >-
+        Owner-approved governance traceability label for this immutable
+        reproducibility baseline; not a published release, Git tag, or
+        semantic version.
+      comparison_basis: >-
+        Historical and current views intentionally resolve to the same
+        owner-approved immutable main revision as the bootstrap baseline.
+        This does not promote the catalogue or authorise production use.
     outstanding:
-      - Select and approve an immutable historical pinned version label and full commit SHA for each consumer context.
-      - Approve a current version label and immutable revision for continued-use comparison; the observed main revision is not a production pin.
-      - Populate the operational pin pair only after both version labels and revisions are explicitly owner-approved.
+      - A later current comparison revision requires a new owner-approved version label and immutable SHA; do not move the current comparison target implicitly.
+      - The historical baseline remains fixed unless an explicit re-baseline decision is approved.
 
   - catalog_id: urn:opendea:catalog:system-functions
     repository: technehub-labs/dea-catalog-system-functions
