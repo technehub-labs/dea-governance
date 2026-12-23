@@ -39,29 +39,37 @@ catalogs:
 
   - catalog_id: urn:opendea:catalog:concepts
     repository: technehub-labs/dea-catalog-concepts
-    adoption_state: awaiting_owner_confirmation
+    adoption_state: owner_confirmed
     owner_evidence:
       issue: https://github.com/technehub-labs/dea-catalog-concepts/issues/11
-      confirmed_by: null
-      confirmed_at: null
-      evidence: null
-    observed_declaration_candidate:
-      selector: records_glob
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-concepts/issues/11#issuecomment-7978546209
+    confirmed_declaration:
       records_glob: entities/concepts/*.yaml
       id_field: id
       lifecycle_field: lifecycle.status
       admission_field: null
+    source_observation:
+      branch: main
+      commit: dad90eb800dafc138767f58872dabaf3e73eb1ff
+      observed_at: '2026-12-23'
+      release_tag: null
+      version_label: unreleased
+      note: >-
+        The owner-confirmed main revision after CR-CON-08 merged. This is an
+        immutable reproducibility baseline only; the catalogue has no published
+        production release and this observation does not approve production use.
+    pin_status: awaiting_owner_approved_revision_pair
     pin:
       pinned_version: null
       pinned_commit: null
       current_version: null
       current_commit: null
     outstanding:
-      - Confirm authoritative and complete record scope.
-      - Confirm identifier and lifecycle semantics and permitted values.
-      - Confirm whether a separate admission rule applies.
-      - Identify owner-approved historical and current revisions.
-      - Do not use reconciliation/target-index.yaml as the entity declaration surface; it is an outbound target snapshot.
+      - Select and approve an immutable historical pinned version label and full commit SHA for each consumer context.
+      - Approve a current version label and immutable revision for continued-use comparison; the observed main revision is not a production pin.
+      - Populate the operational pin pair only after both version labels and revisions are explicitly owner-approved.
 
   - catalog_id: urn:opendea:catalog:system-functions
     repository: technehub-labs/dea-catalog-system-functions
