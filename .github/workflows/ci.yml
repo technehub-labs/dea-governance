@@ -161,11 +161,35 @@ jobs:
           if report["summary"]["errors"]:
               raise SystemExit(1)
           PY
+      - name: Probe a real active Application Component target
+        run: |
+          python registers/check_cross_catalog_refs.py \
+            --pins registers/catalog-reference-pins.yaml \
+            --consumer-root fixtures/cr024-application-components \
+            --report application-component-xref-report.json
+      - name: Assert active Application Component reference acceptance
+        run: |
+          python - <<'PY'
+          import json
+          report = json.load(open("application-component-xref-report.json", encoding="utf-8"))
+          assert report["summary"] == {"references": 1, "findings": 0, "errors": 0, "warnings": 0}, report["summary"]
+          ref = report["references"][0]
+          assert ref["target_entity"] == "dea:information-system-component-identity-broker"
+          assert ref["pinned_revision"] == "8a688a168b3e5c7ba244801d186eb0dfc408aaa4"
+          assert ref["current_revision"] == "8a688a168b3e5c7ba244801d186eb0dfc408aaa4"
+          assert ref["pinned_authoritative_state"] == "active"
+          assert ref["historical_resolution"] == "resolved"
+          assert ref["rooted_identity_preserved"] is True
+          assert ref["revalidation_required"] is False
+          print("PASS: the real active component resolves at the approved immutable snapshot and is production-referenceable.")
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: cr024-approved-catalogue-snapshot-acceptance
-          path: approved-catalogue-xref-report.json
+          path: |
+            approved-catalogue-xref-report.json
+            application-component-xref-report.json
           if-no-files-found: error
 
   pin-manifest-preflight:
