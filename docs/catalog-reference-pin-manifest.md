@@ -59,7 +59,7 @@ The Information System Components adapter is owner-confirmed under [CR-IS-CAT-02
 
 The System Functions adapter is owner-confirmed with the root-index-enumerated selector and the owner-approved `v1-alpha/index-1.3` baseline at `0bf44e27587a969481f7fdd2259c8f3b26d4a998`. All 644 entries are `planned`: they are resolvable for planning/design-time use, not evidence of implementation or operational availability. The central adoption register records this baseline without silently promoting planned records to production-referenceable status.
 
-Performance Metrics still requires explicit lifecycle interpretation before production use; `admitted` is not normalized to `active` or `canonical`. Empty or skeleton catalogues are not made referenceable by the existence of a portfolio row.
+Performance Metrics is owner-confirmed through [issue #21](https://github.com/technehub-labs/dea-catalog-metrics/issues/21#issuecomment-7978925095). Its generated `CATALOG.yaml` registry projection selects `catalog.entities`; entity records remain authoritative. `id` is canonical, `lifecycle_status` is the sole lifecycle/admission field, `admitted` is eligible for consideration in new references subject to consumer conformance gates, and `candidate` is excluded. The initial historical/current pair uses governance-only label `snapshot-2026-12-23` at immutable CR-MET-025 SHA `998808e4f2e614a28c907c88c383abc40e226476`; this is not a published release. Empty or skeleton catalogues are not made referenceable by the existence of a portfolio row.
 
 The central adoption register records owner confirmations and approved source baselines. A consumer's operational pin manifest must still identify its exact historical and current snapshots and obtain the required owner approvals; no runtime catalogue resolution is introduced.
 
@@ -85,3 +85,10 @@ The owner confirmed the declaration surface in [Business Capabilities issue #130
 The owner confirmed the declaration surface in [Business Objects issue #35](https://github.com/technehub-labs/dea-catalog-business-objects/issues/35#issuecomment-7984781500): `entities/v1-alpha/*/objects-object-*.yaml`, canonical `id`, and lifecycle `lifecycle_status`. `current_state` and `state_history` are not lifecycle authority. The approved snapshot contains 74 canonical records, all observed as `active`. The same immutable revision `66460446c7e250af303756ada53ccae35372c9ee` is approved for pinned and current views under traceability label `git-66460446c7e250af303756ada53ccae35372c9ee`. Only `active` records are eligible for new production references; other or unknown lifecycle values fail closed pending explicit mapping. The label is not a published release.
 
 These approvals qualify the catalogues as targets; they do not create reverse references to Concepts. The Concepts catalogue remains `proposed`, and its owner-approved `unreleased` baseline remains separate from production-use authorization.
+
+
+### Performance Metrics — owner-confirmed CR-MET-025 baseline pair
+
+The owner confirmed [the declaration boundary and lifecycle semantics](https://github.com/technehub-labs/dea-catalog-metrics/issues/21#issuecomment-7978925095). `CATALOG.yaml` → `catalog.entities` is the generated registry projection; each `path` resolves to an authoritative sharded entity record. `id` is canonical and `lifecycle_status` is the sole lifecycle/admission field. The 4,407 `admitted` records may be considered for new references subject to consumer-specific schema, dual-anchor, evidence, formula, MECE and other conformance gates; 26 `candidate` records are excluded.
+
+The initial historical and current views both use governance-only label `snapshot-2026-12-23` and immutable commit `998808e4f2e614a28c907c88c383abc40e226476` (CR-MET-025). This is not a published release, semantic version or Git tag. The historical baseline remains fixed; only a later owner-approved immutable revision may advance current.
