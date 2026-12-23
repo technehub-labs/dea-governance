@@ -21,6 +21,10 @@ catalog_ref:
 
 Exactly five keys are required. Roles are governed by CR-025. Unknown ownership is never inferred from identifier prefixes. No catalog back-reference is created and deployed runtimes do not use this validator.
 
+## Structured temporal evidence
+
+Each successfully resolved reference now carries machine-readable evidence for both temporal views: `pinned_authoritative_state` and its source field, `current_authoritative_state` and its source field, the current version and immutable revision, and a `pin_drift` boolean. A missing current target is represented with a null current state while historical resolution remains resolved. This allows downstream assurance and reporting to distinguish the as-of-pin assertion from the observed continued-use state without parsing finding prose. The state source identifies the configured authoritative admission field when present, otherwise the record lifecycle field.
+
 ## Findings
 
 - XREF-001: target absent at pinned revision.
