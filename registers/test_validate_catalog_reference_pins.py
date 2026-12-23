@@ -114,3 +114,38 @@ def test_rejects_manifest_owner_evidence_not_matching_central_register(tmp_path)
     manifest["catalogs"]["urn:opendea:catalog:skills"]["owner_confirmation"]["confirmed_by"] = "different-steward"
     errors = validate(manifest, portfolio, tmp_path / "pins.yaml", adoption)
     assert any("does not match central owner evidence" in error for error in errors)
+
+
+def test_accepts_root_index_declaration_adapter_when_owner_confirmed(tmp_path):
+    manifest, portfolio, adoption = base_documents(tmp_path)
+    declaration = {
+        "paths_from_index": "entities/v1-alpha/index.yaml",
+        "index_entries_path": "domains",
+        "index_file_field": "index",
+        "entities_path": "functions",
+        "id_field": "id",
+        "lifecycle_field": "lifecycle_status",
+        "admission_field": None,
+    }
+    spec = manifest["catalogs"]["urn:opendea:catalog:skills"]
+    spec["declaration"] = declaration
+    adoption["catalogs"][0]["confirmed_declaration"] = declaration
+    assert validate(manifest, portfolio, tmp_path / "pins.yaml", adoption) == []
+
+
+def test_rejects_root_index_declaration_path_traversal(tmp_path):
+    manifest, portfolio, adoption = base_documents(tmp_path)
+    declaration = {
+        "paths_from_index": "../outside/index.yaml",
+        "index_entries_path": "domains",
+        "index_file_field": "index",
+        "entities_path": "functions",
+        "id_field": "id",
+        "lifecycle_field": "lifecycle_status",
+        "admission_field": None,
+    }
+    spec = manifest["catalogs"]["urn:opendea:catalog:skills"]
+    spec["declaration"] = declaration
+    adoption["catalogs"][0]["confirmed_declaration"] = declaration
+    errors = validate(manifest, portfolio, tmp_path / "pins.yaml", adoption)
+    assert any("paths_from_index must stay within the snapshot" in error for error in errors)
