@@ -190,6 +190,7 @@ catalogs:
       pinned_commit: d06806e6fe2d1083bb90f9727368528476668bc2
       current_version: snapshot-2026-12-23
       current_commit: 7e54586dfb7ff4148d65b561c6707cef9b6660ea
+    acceptance_evidence: registers/acceptance-evidence/CR-024-APPROVED-CATALOGUES-2026-12-23.yaml
     consumer_adoptions:
       - consumer_repository: technehub-labs/dea-catalog-system-functions
         pull_request: https://github.com/technehub-labs/dea-catalog-system-functions/pull/26
