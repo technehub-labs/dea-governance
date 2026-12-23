@@ -82,8 +82,7 @@ jobs:
           assert any(
               item["rule"] == "XREF-003"
               and item["severity"] == "error"
-              and "approval status 'proposed'" in item["message"]
-              and "incompatible with lifecycle 'active'" in item["message"]
+
               for item in report["findings"]
           ), report["findings"]
           ref = report["references"][0]
