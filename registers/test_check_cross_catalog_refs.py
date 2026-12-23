@@ -52,7 +52,7 @@ def test_current_retirement_is_revalidation_not_historical_failure(tmp_path):
     assert any(x["rule"]=="XREF-002" and x["severity"]=="warning" for x in r["findings"])
     assert r["references"][0]["rooted_identity_preserved"] is True
     assert r["references"][0]["current_authoritative_state"]=="retired"
-    assert r["references"][0]["current_state_source"]=="state"
+    assert r["references"][0]["current_state_source"]=="lifecycle_status"
 
 def test_non_active_pinned_target_fails(tmp_path):
     b=block(); b["lifecycle_status"]="candidate"
@@ -126,6 +126,8 @@ def test_bespoke_declaration_adapter_resolves_custom_index_and_fields(tmp_path):
     report=validate(portfolio,manifest,consumer,mp)
     assert report["summary"]["errors"]==0
     assert report["references"][0]["historical_resolution"]=="resolved"
+    assert report["references"][0]["pinned_state_source"]=="state"
+    assert report["references"][0]["current_state_source"]=="state"
 
 def test_source_scan_supports_exact_and_glob_exclusions(tmp_path):
     (tmp_path/"artifact.yaml").write_text(yaml.safe_dump({"catalog_ref":block()}))
