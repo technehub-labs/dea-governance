@@ -1,5 +1,5 @@
-# Operational CR-024 pin manifest for the owner-confirmed ISS catalogue.
-# Snapshot labels are immutable adoption identifiers, not published release tags.
+# Operational CR-024 pin manifest for owner-confirmed catalogue snapshots.
+# Labels identify immutable Git revisions; they are not published release tags.
 schema_version: "1.0.0"
 catalogs:
   urn:opendea:catalog:information-system-services:
@@ -23,6 +23,28 @@ catalogs:
       version: snapshot-2026-12-23
       commit: 7e54586dfb7ff4148d65b561c6707cef9b6660ea
       path: snapshots/iss-current
+
+  urn:opendea:catalog:integration-interfaces:
+    repository: technehub-labs/dea-catalog-integration-interfaces
+    owner_confirmation:
+      status: confirmed
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: "2026-12-23"
+      evidence: https://github.com/technehub-labs/dea-catalog-integration-interfaces/issues/11#issuecomment-7978269694
+    declaration:
+      records_glob: entities/v1-alpha/interfaces/*/*/interface.yaml
+      id_field: id
+      lifecycle_field: lifecycle_status
+      admission_field: null
+      approval_field: governance.approval_status
+    pinned:
+      version: "git-814d17c1825abc6c7adbc7f729aef85db91013a3"
+      commit: "814d17c1825abc6c7adbc7f729aef85db91013a3"
+      path: snapshots/integration-interfaces-pinned
+    current:
+      version: "git-814d17c1825abc6c7adbc7f729aef85db91013a3"
+      commit: "814d17c1825abc6c7adbc7f729aef85db91013a3"
+      path: snapshots/integration-interfaces-current
 
 source_scan:
   extensions: [".yaml", ".yml"]

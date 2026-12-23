@@ -209,16 +209,29 @@ def test_declaration_adapter_rejects_glob_path_escape(tmp_path):
 
 def test_integration_interface_lifecycle_approval_matrix():
     valid = [
-        (lifecycle, approval, lifecycle == "active" and approval == "approved")
-        for lifecycle in ("proposed", "planned", "active", "deprecated", "retired")
-        for approval in ("proposed", "under_review", "approved")
+        ("proposed", "proposed", False),
+        ("proposed", "under_review", False),
+        ("planned", "approved", False),
+        ("active", "approved", True),
+        ("deprecated", "approved", False),
+        ("retired", "approved", False),
     ]
     for lifecycle, approval, production in valid:
         conformant, referenceable, error = approval_pair_status(lifecycle, approval)
         assert conformant is True, error
         assert referenceable is production
+        assert error is None
 
     invalid = [
+        ("proposed", "approved"),
+        ("planned", "proposed"),
+        ("planned", "under_review"),
+        ("active", "proposed"),
+        ("active", "under_review"),
+        ("deprecated", "proposed"),
+        ("deprecated", "under_review"),
+        ("retired", "proposed"),
+        ("retired", "under_review"),
         ("unknown-lifecycle", "approved"),
         ("active", "pending"),
         ("active", None),
