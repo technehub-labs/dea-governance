@@ -91,28 +91,39 @@ catalogs:
 
   - catalog_id: urn:opendea:catalog:information-system-services
     repository: technehub-labs/dea-catalog-information-system-services
-    adoption_state: awaiting_owner_confirmation
+    adoption_state: owner_confirmed
     owner_evidence:
       issue: https://github.com/technehub-labs/dea-catalog-information-system-services/issues/9
-      confirmed_by: null
-      confirmed_at: null
-      evidence: null
-    observed_declaration_candidate:
-      selector: records_glob
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-information-system-services/blob/7e54586dfb7ff4148d65b561c6707cef9b6660ea/change-requests/CR-IS-CAT-04A-cr024-adoption.md
+    confirmed_declaration:
       records_glob: entities/v1-alpha/services/*/*/service.yaml
       id_field: id
       lifecycle_field: lifecycle_status
-      admission_field: governance.approval_status
+      admission_field: null
+      approval_field: governance.approval_status
+    source_observation:
+      branch: main
+      commit: 7e54586dfb7ff4148d65b561c6707cef9b6660ea
+      observed_at: '2026-12-23'
+      release_tag: null
+      version_label: null
+      note: >-
+        The owner-confirmed historical snapshot remains d06806e6fe2d1083bb90f9727368528476668bc2.
+        The current main observation contains only the two CR-024 documentation
+        commits after that baseline; no service record files changed. This
+        observation is not treated as an approved current pin or release.
+    pin_status: awaiting_owner_approved_version_labels_and_current_revision
     pin:
       pinned_version: null
-      pinned_commit: null
+      pinned_commit: d06806e6fe2d1083bb90f9727368528476668bc2
       current_version: null
       current_commit: null
     outstanding:
-      - Confirm authoritative and complete service-record scope.
-      - Confirm identifier and lifecycle semantics and permitted values.
-      - Define approval-status semantics and precedence relative to lifecycle.
-      - Identify owner-approved historical and current revisions.
+      - Assign an owner-approved immutable version label to the confirmed historical snapshot; do not misrepresent it as a published release.
+      - Approve the current source revision and its immutable version label, or explicitly retain the historical snapshot as the current validation baseline.
+      - Populate the operational pin pair only after the version labels and current revision are owner-approved.
 
   - catalog_id: urn:opendea:catalog:integration-interfaces
     repository: technehub-labs/dea-catalog-integration-interfaces
