@@ -179,3 +179,16 @@ The ISS operational pin manifest is `registers/catalog-reference-pins.yaml`. It 
 These are governance labels for exact Git snapshots, not release tags or catalogue version claims. The record adapter is owner-confirmed and reads one service record per file, using `id`, `lifecycle_status`, and `governance.approval_status` independently.
 
 The `iss-snapshot-acceptance` CI job runs the operational preflight, fetches both exact ISS commits, verifies each checkout HEAD, and runs the offline consumer validator against the System Functions consumer baseline at `0bf44e27587a969481f7fdd2259c8f3b26d4a998`. The job uploads the machine-readable report as `iss-consumer-xref-acceptance`. A zero-reference report is recorded as a clean scan with no consumer references exercised; it is not evidence that a production service reference has been accepted. Any future consumer reference must satisfy the historical active/approved conjunction and current continued-use assessment.
+
+
+### Recorded ISS acceptance evidence
+
+The first operational run completed successfully on 2026-12-23:
+
+- Run: [CI run 51242671549](https://github.com/technehub-labs/dea-governance/actions/runs/51242671549).
+- Preflight: valid.
+- Snapshot preparation: both declared ISS commits were fetched and checkout HEADs verified exactly.
+- Consumer validator: 0 references, 0 findings, 0 errors, 0 warnings against System Functions commit `0bf44e27587a969481f7fdd2259c8f3b26d4a998`.
+- Machine-readable report: [`iss-consumer-xref-acceptance` artifact](https://github.com/technehub-labs/dea-governance/actions/runs/51242671549/artifacts/17624848385).
+
+The zero-reference result is a successful scan, not a production-reference acceptance. The complete run metadata, snapshot SHAs, consumer baseline, report digest and interpretation are retained in `registers/acceptance-evidence/CR-024-ISS-2026-12-23.yaml`.
