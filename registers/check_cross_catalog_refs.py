@@ -13,7 +13,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = {"catalog", "pinned_version", "entity_id", "lifecycle_status", "role"}
 ROLES = {"skill","capability","process","data","information","interface","component","guardrail","model","assessment"}
-PRODUCTION = {"active","canonical"}
+PRODUCTION = {"active","canonical","admitted"}
 RETIRED = {"retired","deprecated","prohibited","withdrawn"}
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
 EXCLUDED = {".git",".github","__pycache__","research","generated","build","dist"}
