@@ -21,20 +21,29 @@ EXCLUDED = {".git",".github","__pycache__","research","generated","build","dist"
 def approval_pair_status(lifecycle: str, approval: str | None):
     """Return (conformant, production_referenceable, explanation).
 
-    Lifecycle and approval are independent schema-controlled fields. Any
-    supported value in each field is a conformant record state; only the
-    active/approved conjunction permits a new production reference.
+    Lifecycle and approval are independent controls. Only the explicitly
+    permitted lifecycle/approval pairs conform; only active/approved permits
+    new production references.
     """
     lifecycle = str(lifecycle or "").strip().lower()
     approval = str(approval or "").strip().lower()
-    lifecycle_values = {"proposed", "planned", "active", "deprecated", "retired"}
-    approval_values = {"proposed", "under_review", "approved"}
-    if lifecycle not in lifecycle_values:
+    allowed = {
+        "proposed": {"proposed", "under_review"},
+        "planned": {"approved"},
+        "active": {"approved"},
+        "deprecated": {"approved"},
+        "retired": {"approved"},
+    }
+    expected = allowed.get(lifecycle)
+    if expected is None:
         return False, False, f"unsupported lifecycle status '{lifecycle}'"
-    if approval not in approval_values:
-        return False, False, f"unsupported approval status '{approval or 'missing'}'"
+    if approval not in expected:
+        choices = ", ".join(sorted(expected))
+        return False, False, (
+            f"approval status '{approval or 'missing'}' is incompatible "
+            f"with lifecycle '{lifecycle}' (expected: {choices})"
+        )
     return True, lifecycle == "active" and approval == "approved", None
-
 
 def read_yaml(path: Path):
     with path.open(encoding="utf-8") as f: return yaml.safe_load(f)
