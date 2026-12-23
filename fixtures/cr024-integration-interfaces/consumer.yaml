@@ -1,0 +1,7 @@
+dependency:
+  catalog_ref:
+    catalog: urn:opendea:catalog:integration-interfaces
+    pinned_version: "git-814d17c1825abc6c7adbc7f729aef85db91013a"
+    entity_id: dea:integration-interface-agent-orchestrator-internal
+    lifecycle_status: active
+    role: interface
