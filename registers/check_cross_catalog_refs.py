@@ -54,7 +54,7 @@ def index(path: Path, declaration: dict | None = None):
     entities_path = declaration.get("entities_path", "catalog.entities")
     id_field = declaration.get("id_field", "id")
     lifecycle_field = declaration.get("lifecycle_field", "lifecycle_status")
-    admission_field = declaration.get("admission_field")
+    admission_field = declaration.get("admission_field", "state")
     if not all(isinstance(x, str) and x.strip() for x in
                (selector_value, id_field, lifecycle_field)) or not isinstance(entities_path, str):
         raise ValueError("declaration selectors and field names must be valid strings")
