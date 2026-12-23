@@ -5,10 +5,10 @@ result: passed
 execution:
   repository: technehub-labs/dea-governance
   workflow: ci
-  run_id: 51243206799
-  url: https://github.com/technehub-labs/dea-governance/actions/runs/51243206799
-  event: pull_request
-  tested_commit: 325ae37c33e7a1e0f7645d2f5bc838dce440153b
+  run_id: 51244561724
+  url: https://github.com/technehub-labs/dea-governance/actions/runs/51244561724
+  event: push
+  tested_commit: 0a37da46d796e8c332e82f6eaf18267d6954ab44
   conclusion: success
 preflight:
   manifest: registers/catalog-reference-pins.yaml
@@ -36,6 +36,6 @@ consumer:
     No production service reference was exercised or accepted by this run.
 artifact:
   name: iss-consumer-xref-acceptance
-  id: 17623594443
-  url: https://github.com/technehub-labs/dea-governance/actions/runs/51243206799/artifacts/17623594443
-  sha256: e2ea5b00d866492e192d8bbae695d50833914dd9442492274e6f8a44a303aa07
+  id: 17623899667
+  url: https://github.com/technehub-labs/dea-governance/actions/runs/51244561724/artifacts/17623899667
+  sha256: b943906118b07393d3e62675bb57ca8f72487d5b7ffd5a942c1f0dd5f0745af6
