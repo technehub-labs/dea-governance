@@ -51,6 +51,8 @@ The reusable workflow also runs this preflight, so an unconfirmed candidate mani
 
 ## Current adoption state
 
-The adapter profiles for Information System Components, Concepts, and System Functions are based on observed public repository layouts. They are not yet owner-confirmed. Performance Metrics also requires explicit lifecycle interpretation before production use; `admitted` is not normalized to `active` or `canonical`. Empty or skeleton catalogues are not made referenceable by the existence of a portfolio row.
+The Concept adapter is owner-confirmed under [dea-catalog-concepts CR-CON-08](https://github.com/technehub-labs/dea-catalog-concepts/pull/12) and [issue #11](https://github.com/technehub-labs/dea-catalog-concepts/issues/11). Its confirmed selector is `records_glob: entities/concepts/*.yaml`, with `id_field: id`, `lifecycle_field: lifecycle.status`, and `admission_field: null`. Admission is evidenced through owner-governed change requests in each record's `provenance.change_history`; only `active` records are eligible for new references, subject to scope and relationship constraints.
 
-No production pin manifest is populated in this governance repository. Exact revisions must be selected by each consumer and confirmed against the catalogue owner's release and lifecycle policy.
+The observed Concept `main` revision `dad90eb800dafc138767f58872dabaf3e73eb1ff` is recorded centrally as an unreleased reproducibility baseline, not as a production pin. Information System Components and System Functions remain unconfirmed adapter candidates. Performance Metrics still requires explicit lifecycle interpretation before production use; `admitted` is not normalized to `active` or `canonical`. Empty or skeleton catalogues are not made referenceable by the existence of a portfolio row.
+
+No production pin manifest is populated in this governance repository. Exact historical and current revisions must be selected by each consumer and explicitly approved against the catalogue owner's release and lifecycle policy.
