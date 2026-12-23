@@ -113,3 +113,13 @@ The org-wide normative CR establishing the 12 EGV-001..012 requirements for enti
 - Added manifest-governed consumer scan extensions, exact path exclusions and glob exclusions; unsafe absolute and parent-traversal exclusions are rejected.
 - Added unit coverage for bespoke index resolution, authoritative admission-field precedence through adapters, source exclusions and exclusion-path safety.
 - Documented adapter ownership and narrow exclusion policy; extended the example pin manifest.
+
+
+## 2026-12-23 — CR-024 multi-file declaration adapters
+
+- Extended declaration adapters to read multiple authoritative index files or one-record-per-file entity declarations, including dotted lifecycle field paths.
+- Added snapshot containment, no-match and duplicate-entity safeguards for multi-file declarations.
+- Added tests for hierarchical domain indexes, record-file catalogues, nested lifecycle fields, duplicate IDs and glob path traversal.
+- Inspected current bespoke-index portfolio entries and documented observed adapter candidates for Information System Components, Concepts and System Functions.
+- Distinguished current standard CATALOG.yaml surfaces from stale bespoke register labels, and documented unresolved Performance Metric lifecycle semantics and empty/skeleton catalogues rather than inventing production-referenceable states.
+- Added illustrative adapter configurations; no owner pin manifests or unverified commit pins were created.
