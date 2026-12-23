@@ -123,7 +123,7 @@ The schema-controlled lifecycle values are `proposed`, `active`, `deprecated` an
 
 A record-level `cross_catalogue: partial` indicates incomplete outgoing relationship coverage. It does not independently disqualify a record as a target when the target's mandatory gates pass, and it never resolves or authorises a declared forward endpoint. The authoritative records are the individual `component.yaml` files; domain and catalogue indexes are projections.
 
-The owner selected post-CR-IS-CAT-02G merge SHA `8a688a168b3e5c7ba244801d186eb0dfc408aaa4` as the immutable consumer pin. The `v1-alpha` directory designation and internal index history `1.5` are not published release versions. The central register therefore records the selected SHA while keeping the operational version label and current comparison pair outstanding.
+The owner selected post-CR-IS-CAT-02G merge SHA `8a688a168b3e5c7ba244801d186eb0dfc408aaa4` as the immutable consumer pin. The `v1-alpha` directory designation and internal index history `1.5` are not published release versions. The central register records the owner-approved traceability label `snapshot-2026-12-23` for both the historical pin and current comparison, each resolving to `8a688a168b3e5c7ba244801d186eb0dfc408aaa4`. This is a governance label, not a published release, semantic version or Git tag. It is valid as the current comparison only as of the approval observation date; later changes require a newly approved label/SHA pair.
 
 The concepts repository's `reconciliation/target-index.yaml` is a pinned *outbound target snapshot*, not its entity declaration surface; it must not be used as the Concepts entity index.
 
