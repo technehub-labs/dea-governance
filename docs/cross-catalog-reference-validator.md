@@ -98,13 +98,13 @@ All matched files must remain within the immutable snapshot. Empty matches and d
 
 ### Observed OpenDEA declaration surfaces
 
-A first-pass inspection of the current public repositories identifies these adapter candidates:
+Repository inspection identifies the following declaration surfaces. The Concepts adapter is owner-confirmed under CR-CON-08; the other two rows remain observational candidates pending owner confirmation:
 
 | Catalogue | Observed declaration surface | Candidate selector |
 |---|---|---|
 | Information System Components | Domain-level indexes under `entities/v1-alpha/components/*/index.yaml`; each contains `components` rows with `id` and `status`. | `paths_glob`, `entities_path: components`, `lifecycle_field: status` |
 | System Functions | Domain-level indexes under `entities/v1-alpha/domains/*/index.yaml`; each contains `functions` rows with `id` and `lifecycle_status`. | `paths_glob`, `entities_path: functions`, `lifecycle_field: lifecycle_status` |
-| Concepts | One record per file under `entities/concepts/*.yaml`; records carry `id` and nested `lifecycle.status`. | `records_glob`, `lifecycle_field: lifecycle.status` |
+| Concepts (owner-confirmed) | One record per file under `entities/concepts/*.yaml`; canonical `id`, nested `lifecycle.status`, and no separate admission field. Admission evidence is in `provenance.change_history`. | `records_glob`, `lifecycle_field: lifecycle.status`, `admission_field: null` |
 
 The concepts repository's `reconciliation/target-index.yaml` is a pinned *outbound target snapshot*, not its entity declaration surface; it must not be used as the Concepts entity index.
 
@@ -116,7 +116,7 @@ Other register rows marked `index: bespoke` require qualification rather than au
 - **Blueprints** has no populated entity declaration surface in the inspected tree; its register state is skeleton. It is not yet a resolvable target catalogue.
 - **Application Components** and **System Functions** have hierarchical indexes; their root indexes describe domains and counts, while the domain indexes carry the entity rows.
 
-These are observed current repository shapes, not ratified owner adapter assignments. Before operational adoption, each catalogue owner must confirm the authoritative surface, lifecycle semantics, pin versions and immutable commit SHAs in the consumer's pin manifest.
+Except for Concepts, these are observed current repository shapes, not ratified owner adapter assignments. The Concept declaration surface and lifecycle/admission semantics are owner-confirmed in `registers/catalog-reference-adoption.yaml`. Its source observation is recorded separately from pin approval: the current `main` SHA is an unreleased reproducibility baseline, not a production version pin. Every consumer still requires an explicitly approved historical/current version-and-SHA pair in its operational pin manifest.
 
 
 ## Independent lifecycle and approval controls
