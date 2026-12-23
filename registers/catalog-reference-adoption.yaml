@@ -177,7 +177,7 @@ catalogs:
     pin_approval:
       confirmed_by: emmanuel-a-otchere
       confirmed_at: '2026-12-23'
-      evidence: https://github.com/technehub-labs/dea-governance/pull/61
+      evidence: https://github.com/technehub-labs/dea-governance/pull/62
       note: >-
         The catalogue owner directed completion of the operational pin manifest
         using the proposed immutable adoption snapshot labels and revision pair.
