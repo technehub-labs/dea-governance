@@ -4,12 +4,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 
 import yaml
 
+# Resolve the validator module from this repository's registers directory,
+# never from an ambient installed module with the same name.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_cross_catalog_refs import approval_pair_status
+
 
 
 def main() -> int:
@@ -18,6 +23,10 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--expected-record-count", type=int, default=627)
     args = parser.parse_args()
+
+    probe = approval_pair_status("active", "proposed")
+    if probe[0] is not False:
+        raise SystemExit(f"Validator matrix regression: active/proposed must be non-conformant; got {probe!r}")
 
     root = args.snapshot.resolve()
     records = sorted(root.glob("entities/v1-alpha/interfaces/*/*/interface.yaml"))
