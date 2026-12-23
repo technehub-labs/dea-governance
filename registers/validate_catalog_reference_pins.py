@@ -148,6 +148,10 @@ def validate(manifest: dict[str, Any], portfolio: dict[str, Any], manifest_path:
             value = declaration["admission_field"]
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 fail(errors, where, "declaration.admission_field must be a non-empty string or null")
+        if "approval_field" in declaration:
+            value = declaration["approval_field"]
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                fail(errors, where, "declaration.approval_field must be a non-empty dotted path or null")
 
         for view in ("pinned", "current"):
             item = spec.get(view)
