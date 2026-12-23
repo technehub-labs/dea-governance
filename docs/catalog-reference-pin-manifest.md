@@ -74,3 +74,14 @@ Consumers may now copy this exact pair into their own operational manifests, sub
 ### Concepts — owner-approved bootstrap snapshot pair
 
 The catalogue owner approved the same immutable revision for both historical and current views, recorded in [issue #11](https://github.com/technehub-labs/dea-catalog-concepts/issues/11#issuecomment-7982637702). Both use the governance traceability label `unreleased` and commit `dad90eb800dafc138767f58872dabaf3e73eb1ff`. This is not a published release or production-use approval. The catalogue remains `proposed`; only `active` records may be considered for new references, subject to all applicable conformance, scope, relationship and consumer admission gates. A later current comparison revision requires separate explicit approval; the historical baseline does not move implicitly.
+
+
+### Business Capabilities — owner-approved bootstrap snapshot pair
+
+The owner confirmed the declaration surface in [Business Capabilities issue #130](https://github.com/technehub-labs/dea-catalog-business-capabilities/issues/130#issuecomment-7984780771): `entities/v1-alpha/*/capabilities-capability-*.yaml`, canonical `id`, and lifecycle `lifecycle_status`. Candidate records are excluded; the approved snapshot contains 40 canonical records. The same immutable revision `079b5a1a2b5cb9b02b9c6e203e1d500cf2243478` is approved for pinned and current views under traceability label `git-079b5a1a2b5cb9b02b9c6e203e1d500cf2243478`. Only `active` records are eligible for new production references. The label is not a published release.
+
+### Business Objects — owner-approved bootstrap snapshot pair
+
+The owner confirmed the declaration surface in [Business Objects issue #35](https://github.com/technehub-labs/dea-catalog-business-objects/issues/35#issuecomment-7984781500): `entities/v1-alpha/*/objects-object-*.yaml`, canonical `id`, and lifecycle `lifecycle_status`. `current_state` and `state_history` are not lifecycle authority. The approved snapshot contains 74 canonical records, all observed as `active`. The same immutable revision `66460446c7e250af303756ada53ccae35372c9ee` is approved for pinned and current views under traceability label `git-66460446c7e250af303756ada53ccae35372c9ee`. Only `active` records are eligible for new production references; other or unknown lifecycle values fail closed pending explicit mapping. The label is not a published release.
+
+These approvals qualify the catalogues as targets; they do not create reverse references to Concepts. The Concepts catalogue remains `proposed`, and its owner-approved `unreleased` baseline remains separate from production-use authorization.
