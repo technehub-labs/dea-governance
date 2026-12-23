@@ -1,0 +1,84 @@
+name: Integration Interfaces immutable pin qualification
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "registers/catalog-reference-pins.yaml"
+      - "registers/catalog-reference-adoption.yaml"
+      - "registers/check_cross_catalog_refs.py"
+      - "registers/prepare_catalog_snapshots.py"
+      - "registers/validate_catalog_reference_pins.py"
+      - "fixtures/cr024-integration-interfaces/**"
+      - ".github/workflows/validate-integration-interface-pin.yml"
+  push:
+    branches: [main]
+    paths:
+      - "registers/catalog-reference-pins.yaml"
+      - "registers/catalog-reference-adoption.yaml"
+      - "registers/check_cross_catalog_refs.py"
+      - "registers/prepare_catalog_snapshots.py"
+      - "registers/validate_catalog_reference_pins.py"
+      - "fixtures/cr024-integration-interfaces/**"
+      - ".github/workflows/validate-integration-interface-pin.yml"
+
+jobs:
+  immutable-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validator dependency
+        run: python -m pip install pyyaml
+      - name: Validate owner-confirmed operational pin manifest
+        run: >-
+          python registers/validate_catalog_reference_pins.py
+          --pins registers/catalog-reference-pins.yaml
+          --adoption registers/catalog-reference-adoption.yaml
+      - name: Fetch and verify both immutable catalogue snapshots
+        run: python registers/prepare_catalog_snapshots.py --pins registers/catalog-reference-pins.yaml
+      - name: Verify expected production-eligibility rejection against real source record
+        shell: bash
+        run: |
+          set +e
+          python registers/check_cross_catalog_refs.py \
+            --pins registers/catalog-reference-pins.yaml \
+            --consumer-root fixtures/cr024-integration-interfaces \
+            --report integration-interface-xref-report.json
+          status=$?
+          set -e
+          if [ "$status" -ne 1 ]; then
+            echo "Expected exactly a policy rejection (exit 1); got exit $status"
+            exit 1
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("integration-interface-xref-report.json").read_text())
+          assert report["summary"]["references"] == 1, report["summary"]
+          assert report["summary"]["errors"] >= 1, report["summary"]
+          assert any(
+              item["rule"] == "XREF-003"
+              and item["severity"] == "error"
+              and "active/proposed" in item["message"]
+              for item in report["findings"]
+          ), report["findings"]
+          ref = report["references"][0]
+          assert ref["target_entity"] == "dea:integration-interface-agent-orchestrator-internal"
+          assert ref["pinned_revision"] == "814d17c1825abc6c7adbc7f729aef85db91013a3"
+          assert ref["current_revision"] == "814d17c1825abc6c7adbc7f729aef85db91013a3"
+          assert ref["pinned_approval_status"] == "proposed"
+          assert ref["current_approval_status"] == "proposed"
+          assert ref["historical_resolution"] == "resolved"
+          assert ref["rooted_identity_preserved"] is True
+          assert ref["revalidation_required"] is True
+          print("PASS: immutable snapshots resolved the real record; XREF-003 correctly blocks active/proposed for production use.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-interface-immutable-snapshot-report
+          path: integration-interface-xref-report.json
+          if-no-files-found: warn
