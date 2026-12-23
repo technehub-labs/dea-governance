@@ -1,61 +1,38 @@
-# Each commit is a full immutable Git SHA. CI checks out each exact commit
-# into the path relative to this manifest before running the offline validator.
+# Template only. Do not copy into an operational consumer repository unchanged.
+# An operational manifest must carry owner confirmation and real source revisions.
+schema_version: "1.0.0"
 catalogs:
   urn:opendea:catalog:skills:
     repository: technehub-labs/dea-catalog-skills
+    owner_confirmation:
+      status: pending
+      # Populate only after the catalogue owner confirms the authoritative
+      # declaration surface and lifecycle/admission semantics.
+      # confirmed_by: <owner or steward identity>
+      # confirmed_at: "YYYY-MM-DD"
+      # evidence: <issue, CR, or documented owner decision URL>
     pinned:
-      version: "1.0.0"
-      commit: "0123456789abcdef0123456789abcdef01234567"
+      version: "<immutable catalogue version>"
+      commit: "<full-40-character-git-sha>"
       path: snapshots/skills-pinned
     current:
-      version: "1.1.0"
-      commit: "89abcdef0123456789abcdef0123456789abcdef"
+      version: "<immutable catalogue version>"
+      commit: "<full-40-character-git-sha>"
       path: snapshots/skills-current
 
-  # Optional per-catalogue adapter for a non-standard authoritative index:
-  # declaration:
-  #   path: indexes/catalog-index.yaml
-  #   entities_path: registry.records
-  #   id_field: key
-  #   lifecycle_field: lifecycle
-  #   admission_field: admission
+    # Optional adapter for a non-standard authoritative declaration surface:
+    # declaration:
+    #   paths_glob: entities/v1-alpha/domains/*/index.yaml
+    #   entities_path: functions
+    #   id_field: id
+    #   lifecycle_field: lifecycle_status
+    #   admission_field: state
 
-# Optional consumer source scan policy. Keep exclusions exact and narrow.
 source_scan:
   extensions: [".yaml", ".yml"]
-  exclude_paths:
-    - docs/archived-reference-fixtures.yaml
-  exclude_globs:
-    - examples/fixtures/*.yaml
-    - generated/reports/*.yml
+  exclude_paths: []
+  exclude_globs: []
 
-
-# Observed non-standard declaration adapter examples.
-# These are configuration patterns, not active pins; owners must supply
-# exact pinned/current versions, full commit SHAs and local snapshot paths.
-#
-# Information System Components:
-#   urn:opendea:catalog:application-components:
-#     repository: technehub-labs/dea-catalog-application-components
-#     declaration:
-#       paths_glob: entities/v1-alpha/components/*/index.yaml
-#       entities_path: components
-#       id_field: id
-#       lifecycle_field: status
-#
-# Concepts:
-#   urn:opendea:catalog:concepts:
-#     repository: technehub-labs/dea-catalog-concepts
-#     declaration:
-#       records_glob: entities/concepts/*.yaml
-#       id_field: id
-#       lifecycle_field: lifecycle.status
-#
-# System Functions:
-#   urn:opendea:catalog:system-functions:
-#     repository: technehub-labs/dea-catalog-system-functions
-#     declaration:
-#       paths_glob: entities/v1-alpha/domains/*/index.yaml
-#       entities_path: functions
-#       id_field: id
-#       lifecycle_field: lifecycle_status
+# Candidate adapter profiles observed in public repository trees are documented
+# in docs/cross-catalog-reference-validator.md. They are not owner-confirmed
+# and must not be enabled by assigning guessed versions, SHAs or lifecycle rules.

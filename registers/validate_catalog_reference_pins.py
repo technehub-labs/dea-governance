@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Preflight CR-024 pin manifests before any catalogue snapshot is fetched.
+
+Operational manifests must identify the portfolio-owned repository, carry
+full immutable commit SHAs for both temporal views, and include explicit
+catalogue-owner confirmation of the declaration surface and lifecycle semantics.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from datetime import date
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+import yaml
+
+SHA = re.compile(r"^[0-9a-f]{40}$")
+REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+
+
+def fail(errors: list[str], where: str, message: str) -> None:
+    errors.append(f"{where}: {message}")
+
+
+def validate(manifest: dict[str, Any], portfolio: dict[str, Any], manifest_path: Path) -> list[str]:
+    errors: list[str] = []
+    if manifest.get("schema_version") != "1.0.0":
+        fail(errors, "manifest", "schema_version must be '1.0.0'")
+
+    rows = portfolio.get("catalogs", [])
+    if not isinstance(rows, list):
+        fail(errors, "portfolio", "catalogs must be a list")
+        rows = []
+    ownership = {
+        row.get("catalog_id"): f"technehub-labs/{row.get('repo')}"
+        for row in rows if isinstance(row, dict) and row.get("catalog_id") and row.get("repo")
+    }
+
+    catalogs = manifest.get("catalogs")
+    if not isinstance(catalogs, dict) or not catalogs:
+        fail(errors, "manifest.catalogs", "must be a non-empty mapping")
+        return errors
+
+    used_paths: dict[Path, str] = {}
+    base = manifest_path.resolve().parent
+    for catalog_id, spec in catalogs.items():
+        where = f"catalogs.{catalog_id}"
+        if catalog_id not in ownership:
+            fail(errors, where, "catalog_id is not present in the portfolio register")
+        if not isinstance(spec, dict):
+            fail(errors, where, "catalog entry must be a mapping")
+            continue
+
+        repository = spec.get("repository")
+        if not isinstance(repository, str) or not REPOSITORY.fullmatch(repository):
+            fail(errors, where, "repository must be an owner/repository name")
+        elif catalog_id in ownership and repository != ownership[catalog_id]:
+            fail(errors, where, f"repository must match portfolio ownership ({ownership[catalog_id]})")
+
+        confirmation = spec.get("owner_confirmation")
+        if not isinstance(confirmation, dict):
+            fail(errors, where, "owner_confirmation is required")
+        else:
+            if confirmation.get("status") != "confirmed":
+                fail(errors, where, "owner_confirmation.status must be 'confirmed' before operational use")
+            for key in ("confirmed_by", "evidence"):
+                value = confirmation.get(key)
+                if not isinstance(value, str) or not value.strip():
+                    fail(errors, where, f"owner_confirmation.{key} must be a non-empty string")
+            confirmed_at = confirmation.get("confirmed_at")
+            try:
+                date.fromisoformat(str(confirmed_at))
+            except (TypeError, ValueError):
+                fail(errors, where, "owner_confirmation.confirmed_at must be an ISO date (YYYY-MM-DD)")
+
+        declaration = spec.get("declaration", {})
+        if not isinstance(declaration, dict):
+            fail(errors, where, "declaration must be a mapping")
+            declaration = {}
+        selectors = [key for key in ("path", "paths_glob", "records_glob") if declaration.get(key)]
+        if len(selectors) > 1:
+            fail(errors, where, "declaration may specify only one of path, paths_glob or records_glob")
+        for key in ("entities_path", "id_field", "lifecycle_field"):
+            value = declaration.get(key)
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                fail(errors, where, f"declaration.{key} must be a non-empty string")
+        if "admission_field" in declaration:
+            value = declaration["admission_field"]
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                fail(errors, where, "declaration.admission_field must be a non-empty string or null")
+
+        for view in ("pinned", "current"):
+            item = spec.get(view)
+            view_where = f"{where}.{view}"
+            if not isinstance(item, dict):
+                fail(errors, view_where, "snapshot declaration is required")
+                continue
+            version = item.get("version")
+            if not isinstance(version, str) or not version.strip():
+                fail(errors, view_where, "version must be a non-empty immutable catalogue version label")
+            commit = str(item.get("commit", "")).lower()
+            if not SHA.fullmatch(commit):
+                fail(errors, view_where, "commit must be a full 40-character Git SHA")
+            raw_path = item.get("path")
+            if not isinstance(raw_path, str) or not raw_path.strip():
+                fail(errors, view_where, "path must be a non-empty relative path")
+                continue
+            relative = PurePosixPath(raw_path)
+            if relative.is_absolute() or ".." in relative.parts:
+                fail(errors, view_where, "path must not be absolute or traverse parent directories")
+                continue
+            destination = (base / raw_path).resolve()
+            try:
+                destination.relative_to(base)
+            except ValueError:
+                fail(errors, view_where, "resolved path escapes the manifest directory")
+                continue
+            previous = used_paths.get(destination)
+            if previous:
+                fail(errors, view_where, f"snapshot path is also used by {previous}")
+            else:
+                used_paths[destination] = view_where
+
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pins", type=Path, required=True)
+    parser.add_argument("--portfolio", type=Path, default=Path(__file__).with_name("catalog-portfolio.yaml"))
+    parser.add_argument("--report", type=Path)
+    args = parser.parse_args()
+
+    try:
+        manifest = yaml.safe_load(args.pins.read_text(encoding="utf-8")) or {}
+        portfolio = yaml.safe_load(args.portfolio.read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError) as exc:
+        print(json.dumps({"valid": False, "errors": [str(exc)]}, indent=2))
+        return 1
+
+    if not isinstance(manifest, dict) or not isinstance(portfolio, dict):
+        errors = ["manifest and portfolio root documents must be mappings"]
+    else:
+        errors = validate(manifest, portfolio, args.pins)
+    result = {"schema_version": "1.0.0", "valid": not errors, "errors": errors}
+    rendered = json.dumps(result, indent=2) + "\n"
+    if args.report:
+        args.report.write_text(rendered, encoding="utf-8")
+    print(rendered, end="")
+    return 0 if not errors else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
