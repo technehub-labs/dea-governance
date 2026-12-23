@@ -14,7 +14,6 @@ catalogs:
       id_field: id
       lifecycle_field: status
       admission_field: null
-    referenceable_lifecycle_values: [admitted]
     pinned:
       version: snapshot-2026-12-23
       commit: 8a688a168b3e5c7ba244801d186eb0dfc408aaa4
@@ -169,6 +168,7 @@ catalogs:
       id_field: id
       lifecycle_field: lifecycle_status
       admission_field: null
+    referenceable_lifecycle_values: [admitted]
     pinned:
       version: snapshot-2026-12-23
       commit: 998808e4f2e614a28c907c88c383abc40e226476
