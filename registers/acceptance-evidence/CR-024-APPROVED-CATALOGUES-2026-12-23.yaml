@@ -6,6 +6,8 @@ scope:
   - information-system-services
   - integration-interfaces
   - concepts
+  - business-capabilities
+  - business-objects
 result: passed
 execution:
   repository: technehub-labs/dea-governance
@@ -80,6 +82,53 @@ snapshots:
       The label is a governance traceability label, not a published release.
       The catalogue remains proposed; this baseline does not authorise
       production consumption.
+
+  business_capabilities:
+    repository: technehub-labs/dea-catalog-business-capabilities
+    owner_approval: https://github.com/technehub-labs/dea-catalog-business-capabilities/issues/130#issuecomment-7984780771
+    declaration:
+      records_glob: entities/v1-alpha/*/capabilities-capability-*.yaml
+      id_field: id
+      lifecycle_field: lifecycle_status
+      admission_field: null
+      canonical_records: 40
+      excluded_candidate_records: 3
+    pinned:
+      label: git-079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+      commit: 079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+      checkout_verified: false
+    current:
+      label: git-079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+      commit: 079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+      checkout_verified: false
+    interpretation: >-
+      Same-revision owner-approved bootstrap pair. Only active Business
+      Capability records are eligible for new production references. The
+      git-<SHA> label is governance traceability, not a release.
+  business_objects:
+    repository: technehub-labs/dea-catalog-business-objects
+    owner_approval: https://github.com/technehub-labs/dea-catalog-business-objects/issues/35#issuecomment-7984781500
+    declaration:
+      records_glob: entities/v1-alpha/*/objects-object-*.yaml
+      id_field: id
+      lifecycle_field: lifecycle_status
+      admission_field: null
+      canonical_records: 74
+      observed_lifecycle_values: [active]
+    pinned:
+      label: git-66460446c7e250af303756ada53ccae35372c9ee
+      commit: 66460446c7e250af303756ada53ccae35372c9ee
+      checkout_verified: false
+    current:
+      label: git-66460446c7e250af303756ada53ccae35372c9ee
+      commit: 66460446c7e250af303756ada53ccae35372c9ee
+      checkout_verified: false
+    interpretation: >-
+      Same-revision owner-approved bootstrap pair. lifecycle_status, not
+      current_state or state_history, governs reference eligibility. Only
+      active is admitted for new production references; unrecognized or
+      non-active values fail closed.
+
 consumer_validation:
   system_functions_baseline:
     repository: technehub-labs/dea-catalog-system-functions
