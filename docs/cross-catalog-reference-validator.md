@@ -165,3 +165,17 @@ declaration:
 The ISS lifecycle and governance approval fields are independent. New production references require both `lifecycle_status: active` and `governance.approval_status: approved`, in addition to the catalogue's own admission and conformance gates. The adapter must not map approval into `admission_field`, because doing so would overwrite lifecycle and erase the conjunctive rule.
 
 The owner-confirmed historical source snapshot is `d06806e6fe2d1083bb90f9727368528476668bc2`. The current `main` observation is `7e54586dfb7ff4148d65b561c6707cef9b6660ea`; comparison shows only the CR-024 declaration and its index were added after the historical snapshot, with no service-record changes. The latter is recorded as an observation, not an approved current pin. Operational preflight remains blocked until the owner approves version labels and the current immutable revision.
+
+
+## Operational ISS pin pair and acceptance run
+
+The ISS operational pin manifest is `registers/catalog-reference-pins.yaml`. It carries two immutable adoption snapshot identifiers:
+
+| View | Snapshot label | Immutable commit |
+|---|---|---|
+| Historical pin | `snapshot-2026-12-15` | `d06806e6fe2d1083bb90f9727368528476668bc2` |
+| Current assessment | `snapshot-2026-12-23` | `7e54586dfb7ff4148d65b561c6707cef9b6660ea` |
+
+These are governance labels for exact Git snapshots, not release tags or catalogue version claims. The record adapter is owner-confirmed and reads one service record per file, using `id`, `lifecycle_status`, and `governance.approval_status` independently.
+
+The `iss-snapshot-acceptance` CI job runs the operational preflight, fetches both exact ISS commits, verifies each checkout HEAD, and runs the offline consumer validator against the System Functions consumer baseline at `0bf44e27587a969481f7fdd2259c8f3b26d4a998`. The job uploads the machine-readable report as `iss-consumer-xref-acceptance`. A zero-reference report is recorded as a clean scan with no consumer references exercised; it is not evidence that a production service reference has been accepted. Any future consumer reference must satisfy the historical active/approved conjunction and current continued-use assessment.
