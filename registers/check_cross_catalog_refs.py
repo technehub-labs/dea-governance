@@ -93,6 +93,7 @@ def index(path: Path, declaration: dict | None = None):
             except ValueError:
                 lifecycle = nested_value(row, lifecycle_field)
             normalized["_xref_lifecycle"] = lifecycle
+            normalized["_xref_state_source"] = admission_field if admission_field and admission_field in row else lifecycle_field
             entity_id = row[id_field]
             if entity_id in result:
                 raise ValueError(f"duplicate entity id '{entity_id}' across declaration files")
@@ -199,11 +200,13 @@ def validate(portfolio, manifest, consumer: Path, manifest_path: Path):
         elif lifecycle not in PRODUCTION:
             findings.append(finding("XREF-003","error",f"Pinned lifecycle '{lifecycle}' is not production-referenceable",source,field,cid,eid))
         current=target["current"].get(eid); revalidate=False; assessment="admissible"
+        current_state=None
         if current is None:
             revalidate=True; assessment="target_absent"
             findings.append(finding("XREF-002","warning","Target absent from current catalog; historical resolution remains intact",source,field,cid,eid))
         else:
             now=str(current.get("_xref_lifecycle",current.get("state",current.get("lifecycle_status","")))).lower()
+            current_state=now
             if now in RETIRED:
                 revalidate=True; assessment=now
                 findings.append(finding("XREF-002","warning",f"Current target is {now}; continued use requires re-validation",source,field,cid,eid))
@@ -216,6 +219,13 @@ def validate(portfolio, manifest, consumer: Path, manifest_path: Path):
             findings.append(finding("XREF-004","warning","Current revision differs from historical pin; re-validation required, rooted identity preserved",source,field,cid,eid))
         refs.append({"source_artifact":source,"reference_field":field,"target_catalog":cid,"target_entity":eid,
             "pinned_version":block["pinned_version"],"pinned_revision":spec["pinned"]["commit"],
+            "pinned_authoritative_state":lifecycle,
+            "pinned_state_source":pinned.get("_xref_state_source", "lifecycle_status"),
+            "current_version":str(spec["current"].get("version", "")),
+            "current_revision":spec["current"]["commit"],
+            "current_authoritative_state":current_state,
+            "current_state_source":current.get("_xref_state_source") if current is not None else None,
+            "pin_drift":drift,
             "historical_resolution":"resolved","continued_use_assessment":assessment,
             "revalidation_required":revalidate,"rooted_identity_preserved":True})
     return {"schema_version":"1.0.0","validator":"CR-024","summary":{
