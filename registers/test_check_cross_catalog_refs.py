@@ -515,3 +515,20 @@ def test_paths_from_root_index_rejects_duplicate_domain_path(tmp_path):
         assert "duplicate declaration index entry" in str(exc)
     else:
         raise AssertionError("duplicate root-index entry was accepted")
+
+
+def test_owner_confirmed_admitted_lifecycle_is_production_referenceable(tmp_path):
+    b = block()
+    b["lifecycle_status"] = "admitted"
+    report = run(tmp_path, b, pin_state="admitted", current_state="admitted")
+    assert report["summary"]["errors"] == 0
+    assert report["references"][0]["pinned_authoritative_state"] == "admitted"
+    assert report["references"][0]["current_authoritative_state"] == "admitted"
+
+
+def test_candidate_lifecycle_is_not_production_referenceable(tmp_path):
+    b = block()
+    b["lifecycle_status"] = "candidate"
+    report = run(tmp_path, b, pin_state="candidate", current_state="candidate")
+    assert report["summary"]["errors"] > 0
+    assert any(x["rule"] == "XREF-003" for x in report["findings"])
