@@ -51,6 +51,9 @@ The pin manifest may provide a `declaration` mapping per catalogue. This allows 
 Supported selectors are:
 
 - `path`: declaration file relative to the snapshot root (default: `CATALOG.yaml`).
+- `paths_glob`: multiple declaration files selected by a snapshot-relative glob.
+- `records_glob`: one entity record per file selected by a snapshot-relative glob.
+- `paths_from_index`: read a root index and use its enumerated relative file paths; configure `index_entries_path` (default `domains`) and `index_file_field` (default `index`) to identify the list and path field.
 - `entities_path`: dot-separated mapping path to the entity list (default: `catalog.entities`).
 - `id_field`: entity identifier field (default: `id`).
 - `lifecycle_field`: record lifecycle field (default: `lifecycle_status`).
@@ -88,11 +91,12 @@ Exclusions are deliberately narrow and path-based. Absolute paths and parent-dir
 
 ## Multi-file declaration adapters
 
-Some catalogue families publish their authoritative declaration across multiple domain indexes or one-record-per-file entity documents. The adapter supports three mutually exclusive selectors:
+Some catalogue families publish their authoritative declaration across multiple domain indexes or one-record-per-file entity documents. The adapter supports four mutually exclusive selectors:
 
 - `path`: one declaration file containing an entity list (default `CATALOG.yaml`).
 - `paths_glob`: multiple declaration files, each containing an entity list at `entities_path`.
 - `records_glob`: multiple files where each file is one entity record; `entities_path` is not used.
+- `paths_from_index`: a root index enumerates the exact declaration files to read. This is preferred where the catalogue owner defines completeness through a root index; unlisted directories are not included.
 
 All matched files must remain within the immutable snapshot. Empty matches and duplicate entity identifiers are errors. Dotted field paths are supported for nested lifecycle values. The configured lifecycle field is read from each declaration row; `admission_field` defaults to `state` and takes precedence when present. Set it to null only when the declaration surface has no separate admission field.
 
@@ -103,7 +107,7 @@ A first-pass inspection of the current public repositories identifies these adap
 | Catalogue | Observed declaration surface | Candidate selector |
 |---|---|---|
 | Information System Components | Domain-level indexes under `entities/v1-alpha/components/*/index.yaml`; each contains `components` rows with `id` and `status`. | `paths_glob`, `entities_path: components`, `lifecycle_field: status` |
-| System Functions | Domain-level indexes under `entities/v1-alpha/domains/*/index.yaml`; each contains `functions` rows with `id` and `lifecycle_status`. | `paths_glob`, `entities_path: functions`, `lifecycle_field: lifecycle_status` |
+| System Functions | Root index `entities/v1-alpha/index.yaml` enumerates the complete 15 domain indexes; each domain index contains `functions` rows with `id` and `lifecycle_status`. | `paths_from_index: entities/v1-alpha/index.yaml`, `index_entries_path: domains`, `index_file_field: index`, `entities_path: functions`, `lifecycle_field: lifecycle_status`, `admission_field: null` |
 | Concepts | One record per file under `entities/concepts/*.yaml`; records carry `id` and nested `lifecycle.status`. | `records_glob`, `lifecycle_field: lifecycle.status` |
 
 The concepts repository's `reconciliation/target-index.yaml` is a pinned *outbound target snapshot*, not its entity declaration surface; it must not be used as the Concepts entity index.
@@ -117,3 +121,23 @@ Other register rows marked `index: bespoke` require qualification rather than au
 - **Application Components** and **System Functions** have hierarchical indexes; their root indexes describe domains and counts, while the domain indexes carry the entity rows.
 
 These are observed current repository shapes, not ratified owner adapter assignments. Before operational adoption, each catalogue owner must confirm the authoritative surface, lifecycle semantics, pin versions and immutable commit SHAs in the consumer's pin manifest.
+
+
+## Root-index-enumerated declaration adapters
+
+Where a catalogue's root index defines the complete set of domain indexes, use `paths_from_index` instead of a broad glob. This preserves the owner's completeness boundary: only paths enumerated by the root index are read, and an unlisted directory cannot silently become part of the published entity inventory.
+
+For the Information System Function Catalogue:
+
+~~~yaml
+declaration:
+  paths_from_index: entities/v1-alpha/index.yaml
+  index_entries_path: domains
+  index_file_field: index
+  entities_path: functions
+  id_field: id
+  lifecycle_field: lifecycle_status
+  admission_field: null
+~~~
+
+Each index path is resolved relative to the root index's directory and must remain within the immutable snapshot. Empty lists, missing files, duplicate paths, and path traversal are rejected. The adapter then reads the `functions` collection in each enumerated domain index. The root index's `domains` list, not a filesystem glob, is the authoritative domain population.
