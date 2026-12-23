@@ -90,7 +90,7 @@ Some catalogue families publish their authoritative declaration across multiple 
 - `paths_glob`: multiple declaration files, each containing an entity list at `entities_path`.
 - `records_glob`: multiple files where each file is one entity record; `entities_path` is not used.
 
-All matched files must remain within the immutable snapshot. Empty matches and duplicate entity identifiers are errors. Dotted field paths are supported for nested lifecycle values. The configured lifecycle field is read from each declaration row; an optional `admission_field` takes precedence when present.
+All matched files must remain within the immutable snapshot. Empty matches and duplicate entity identifiers are errors. Dotted field paths are supported for nested lifecycle values. The configured lifecycle field is read from each declaration row; `admission_field` defaults to `state` and takes precedence when present. Set it to null only when the declaration surface has no separate admission field.
 
 ### Observed OpenDEA declaration surfaces
 
