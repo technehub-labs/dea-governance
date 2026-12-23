@@ -177,3 +177,11 @@ The org-wide normative CR establishing the 12 EGV-001..012 requirements for enti
 - Owner-approved `snapshot-2026-12-23` as a governance traceability label for the immutable CR-IS-CAT-02G baseline `8a688a168b3e5c7ba244801d186eb0dfc408aaa4`.
 - Set the same approved snapshot as historical pin and current comparison because it was the latest `main` commit observed at approval time.
 - Explicitly clarified that the label is not a published release, semantic version or Git tag; subsequent revisions require a fresh owner-approved label and SHA.
+
+
+## 2026-12-23 — Performance Metrics CR-024 owner adoption
+
+- Recorded the owner-confirmed `CATALOG.yaml` → `catalog.entities` registry projection, authoritative sharded entity records, canonical `id`, and `lifecycle_status` lifecycle/admission field.
+- Recorded the CR-MET-025 decision: `admitted` is eligible for consideration in new references subject to consumer-specific conformance gates; `candidate` is excluded. No separate admission or approval field exists.
+- Approved the immutable CR-MET-025 SHA `998808e4f2e614a28c907c88c383abc40e226476` as both historical and current comparison for initial adoption under governance-only label `snapshot-2026-12-23`; this is not a published release.
+- Added `admitted` to the validator's production-referenceable lifecycle values and regression tests proving `admitted` acceptance and `candidate` rejection.

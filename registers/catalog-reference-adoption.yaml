@@ -478,3 +478,73 @@ catalogs:
     outstanding:
       - A later current comparison revision requires a new owner-approved label and immutable SHA.
 
+  - catalog_id: urn:opendea:catalog:metrics
+    repository: technehub-labs/dea-catalog-metrics
+    adoption_state: owner_confirmed
+    owner_evidence:
+      issue: https://github.com/technehub-labs/dea-catalog-metrics/issues/21
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-metrics/issues/21#issuecomment-7978925095
+    confirmed_declaration:
+      path: CATALOG.yaml
+      entities_path: catalog.entities
+      id_field: id
+      lifecycle_field: lifecycle_status
+      admission_field: null
+    lifecycle_policy:
+      admitted: eligible_for_new_references_subject_to_consumer_conformance_gates
+      candidate: not_referenceable
+    source_observation:
+      branch: main
+      commit: 998808e4f2e614a28c907c88c383abc40e226476
+      observed_at: '2026-12-23'
+      release_tag: null
+      version_label: snapshot-2026-12-23
+      note: >-
+        Owner-approved CR-MET-025 immutable baseline. CATALOG.yaml is the
+        generated registry projection; individual sharded entity records remain
+        authoritative. The traceability label is not a published release.
+    baseline_decision:
+      mode: bootstrap_same_revision
+      rationale: >-
+        The owner approved the CR-MET-025 immutable revision as both historical
+        and current comparison baseline for initial CR-024 adoption. This does
+        not waive consumer-specific schema, dual-anchor, evidence, formula,
+        MECE or other conformance gates.
+    pin_status: approved_bootstrap_baseline
+    pin:
+      pinned_version: snapshot-2026-12-23
+      pinned_commit: 998808e4f2e614a28c907c88c383abc40e226476
+      current_version: snapshot-2026-12-23
+      current_commit: 998808e4f2e614a28c907c88c383abc40e226476
+    pin_approval:
+      approved_by: emmanuel-a-otchere
+      approved_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-metrics/issues/21#issuecomment-7978925095
+      version_label_semantics: >-
+        Governance-only baseline/comparison label for an immutable Git
+        snapshot; not a published catalogue release, semantic version or tag.
+      comparison_basis: >-
+        The same CR-MET-025 SHA is approved for historical and current views
+        for the initial adoption run. Advance current only to a later
+        owner-approved immutable snapshot.
+    adoption_notes:
+      - >-
+        CATALOG.yaml catalog.entities is the complete generated registry
+        projection. Each path resolves to an authoritative sharded entity
+        record; the index is not a second source of record truth.
+      - >-
+        id is the canonical cross-catalogue identifier. lifecycle_status is
+        the authoritative lifecycle/admission field; there is no separate
+        admission or approval field.
+      - >-
+        admitted is eligible for consideration in new references. candidate
+        is excluded. Admission does not waive consumer-specific schema,
+        dual-anchor, evidence, formula, MECE or other conformance gates.
+      - >-
+        The CR-MET-025 baseline contains 4,407 admitted and 26 candidate
+        records. Later current revisions require a new owner-approved
+        immutable SHA; the historical baseline remains fixed.
+    outstanding:
+      - A later current comparison revision requires a new owner-approved traceability label and immutable SHA.

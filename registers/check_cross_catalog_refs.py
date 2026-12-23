@@ -18,6 +18,16 @@ RETIRED = {"retired","deprecated","prohibited","withdrawn"}
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
 EXCLUDED = {".git",".github","__pycache__","research","generated","build","dist"}
 
+def production_lifecycle_values(spec: dict):
+    """Return standard and owner-approved catalogue lifecycle values."""
+    values = set(PRODUCTION)
+    extra = spec.get("referenceable_lifecycle_values", [])
+    if not isinstance(extra, list) or any(not isinstance(value, str) or not value.strip() for value in extra):
+        raise ValueError("referenceable_lifecycle_values must be a list of non-empty strings")
+    values.update(value.strip().lower() for value in extra)
+    return values
+
+
 def approval_pair_status(lifecycle: str, approval: str | None):
     """Return (conformant, production_referenceable, explanation).
 
@@ -269,6 +279,7 @@ def validate(portfolio, manifest, consumer: Path, manifest_path: Path):
         if pinned is None:
             f=finding("XREF-001","error","Target absent at immutable pinned revision",source,field,cid,eid)
             findings.append(f); refs.append({**f,"historical_resolution":"unresolved","continued_use_assessment":"not_assessed","revalidation_required":False,"rooted_identity_preserved":False}); continue
+        production_values = production_lifecycle_values(spec)
         lifecycle=str(pinned.get("_xref_lifecycle",pinned.get("state",pinned.get("lifecycle_status","")))).lower()
         if block["lifecycle_status"].lower()!=lifecycle:
             findings.append(finding("XREF-003","error",f"lifecycle_status mismatch: reference={block['lifecycle_status']} pinned={lifecycle}",source,field,cid,eid))
@@ -282,7 +293,7 @@ def validate(portfolio, manifest, consumer: Path, manifest_path: Path):
                 findings.append(finding("XREF-003","error",f"Pinned lifecycle/approval pair '{lifecycle}/{approval}' is not production-referenceable",source,field,cid,eid))
         if lifecycle in RETIRED:
             findings.append(finding("XREF-002","error",f"Target is {lifecycle} at pinned baseline",source,field,cid,eid))
-        elif lifecycle not in PRODUCTION and not approval_configured:
+        elif lifecycle not in production_values and not approval_configured:
             findings.append(finding("XREF-003","error",f"Pinned lifecycle '{lifecycle}' is not production-referenceable",source,field,cid,eid))
         current=target["current"].get(eid); revalidate=False; assessment="admissible"
         current_state=None
@@ -304,7 +315,7 @@ def validate(portfolio, manifest, consumer: Path, manifest_path: Path):
             if now in RETIRED:
                 revalidate=True; assessment=now
                 findings.append(finding("XREF-002","warning",f"Current target is {now}; continued use requires re-validation",source,field,cid,eid))
-            elif now not in PRODUCTION and not current.get("_xref_approval_configured", False):
+            elif now not in production_values and not current.get("_xref_approval_configured", False):
                 revalidate=True; assessment=f"non_production:{now}"
                 findings.append(finding("XREF-003","warning",f"Current lifecycle '{now}' requires continued-use re-validation",source,field,cid,eid))
         drift=(spec["pinned"].get("commit")!=spec["current"].get("commit") or str(spec["pinned"].get("version"))!=str(spec["current"].get("version")))

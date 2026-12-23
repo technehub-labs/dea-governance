@@ -155,6 +155,29 @@ catalogs:
       commit: 66460446c7e250af303756ada53ccae35372c9ee
       path: snapshots/business-objects-current
 
+  urn:opendea:catalog:metrics:
+    repository: technehub-labs/dea-catalog-metrics
+    owner_confirmation:
+      status: confirmed
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-metrics/issues/21#issuecomment-7978925095
+    declaration:
+      path: CATALOG.yaml
+      entities_path: catalog.entities
+      id_field: id
+      lifecycle_field: lifecycle_status
+      admission_field: null
+    referenceable_lifecycle_values: [admitted]
+    pinned:
+      version: snapshot-2026-12-23
+      commit: 998808e4f2e614a28c907c88c383abc40e226476
+      path: snapshots/performance-metrics-pinned
+    current:
+      version: snapshot-2026-12-23
+      commit: 998808e4f2e614a28c907c88c383abc40e226476
+      path: snapshots/performance-metrics-current
+
 source_scan:
   extensions: [".yaml", ".yml"]
   exclude_paths: []
