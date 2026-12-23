@@ -322,12 +322,16 @@ catalogs:
     canonical_count: 623
     ratified: '2026-11-12'
     notes: >-
-      Registered 2026-11-12 (register v12; CR-022), scope broadened per CR-022.
-      No catalog layout yet: 'Canonical catalogue for the Information System
-      Service (ISS) entity' (owner CR-IS-CAT-03A foundation exists; entities/
-      tree not yet present at the 2026-11-11/12 sweep). No metamodel entity
-      allocation recorded here yet (metamodel prose names this repo; its
-      catalog_repo pointer is null).
+      Current tree inspection 2026-12-23: 623 service record files at
+      entities/v1-alpha/services/*/*/service.yaml and 35 grouping indexes at
+      entities/v1-alpha/services/*/index.yaml. The indexes contain service_ids,
+      not full entity declarations. No standard CATALOG.yaml is present.
+      Record-file presence is not evidence of canonical admission: lifecycle
+      and governance.approval_status semantics, authoritative declaration
+      scope, and release pin require owner confirmation (dea-catalog-information-system-services
+      issue #9). The prior register state/count are retained as historical
+      register data pending that confirmation; R3 reports the current state
+      as indeterminate rather than treating the catalogue as empty.
   - repo: dea-catalog-infrastructure-components
     catalog_id: urn:opendea:catalog:infrastructure-components
     entities: [dea:InfrastructureComponent]
@@ -367,11 +371,16 @@ catalogs:
     canonical_count: 627
     ratified: '2026-11-12'
     notes: >-
-      Registered 2026-11-12 (register v12; CR-022), scope broadened per CR-022.
-      EMPTY repository on origin (created 2026-10-19, never initialized; git
-      tree API returns 409). 'Canonical catalogue for the Integration Interface
-      (II) entity' per its description. No metamodel entity allocation recorded
-      here yet.
+      Current tree inspection 2026-12-23: 627 interface record files at
+      entities/v1-alpha/interfaces/*/*/interface.yaml and 37 grouping indexes at
+      entities/v1-alpha/interfaces/*/index.yaml. The indexes contain interface_ids,
+      not full entity declarations. No standard CATALOG.yaml is present.
+      Record-file presence is not evidence of canonical admission: lifecycle
+      and governance.approval_status semantics, authoritative declaration
+      scope, and release pin require owner confirmation (dea-catalog-integration-interfaces
+      issue #11). The prior register state/count are retained as historical
+      register data pending that confirmation; R3 reports the current state
+      as indeterminate rather than treating the catalogue as empty.
       R2 note (CR-022A): this repository is private; the weekly
       reconciler's default workflow token cannot verify it, so R2 reports
       'does not exist' (a 404 is indistinguishable from no-access).
