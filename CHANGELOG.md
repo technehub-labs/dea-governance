@@ -162,3 +162,11 @@ The org-wide normative CR establishing the 12 EGV-001..012 requirements for enti
 - Added snapshot-root containment, empty-index, missing-file, duplicate-path and path-traversal safeguards, plus tests that prove unlisted directories are excluded.
 - Recorded the owner-approved `v1-alpha/index-1.3` revision and kept planning/design-time resolution distinct from production referenceability.
 - Preserved the Concepts, Integration Interfaces and Information System Services adoption records and their independent validation behavior.
+
+
+## 2026-12-23 — Information System Components adoption qualification
+
+- Recorded the owner-confirmed record-per-file declaration surface for Information System Components, correcting the earlier index-based candidate adapter.
+- Recorded the canonical `id`, `status` lifecycle vocabulary, active-only new-reference policy, and separate catalogue admission/conformance gates.
+- Recorded the post-CR-IS-CAT-02G merge SHA `8a688a168b3e5c7ba244801d186eb0dfc408aaa4` as the owner-selected immutable consumer pin, while retaining the requirement for an approved traceability version label and current comparison pair.
+- Documented the 1,043-record index reconciliation and clarified that partial outgoing relationship coverage does not resolve forward references or by itself disqualify an otherwise eligible target record.
