@@ -34,6 +34,7 @@ The remaining four entries are candidate shapes observed in repository trees, no
 - Keep the historical pin and current comparison revision separate. Current drift can trigger revalidation; it does not rewrite historical rooted identity.
 - Configure the authoritative admission field only when the owner confirms its meaning. Where no separate admission field exists, explicitly configure `admission_field: null`.
 - For System Functions, the approved label is `v1-alpha/index-1.3` at `0bf44e27587a969481f7fdd2259c8f3b26d4a998`. The same revision currently supplies both historical and current views; this is not a claim of drift or of a later release.
+- All 644 functions in that approved snapshot are `planned`. The current CR-024 production-referenceability gate accepts `active`/`canonical` only, so it will not permit these entries as production targets. The owner-confirmed planning/design-time eligibility is recorded, but a separate, governed non-production validation mode has not yet been implemented; do not weaken the production gate or treat pin resolution as implementation evidence.
 - Do not activate a candidate adapter merely because the repository contains matching files.
 - Keep runtime catalogue resolution out of scope. Snapshot preparation and validation are governance/build-time operations.
 
