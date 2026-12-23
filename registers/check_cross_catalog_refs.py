@@ -21,23 +21,18 @@ EXCLUDED = {".git",".github","__pycache__","research","generated","build","dist"
 def approval_pair_status(lifecycle: str, approval: str | None):
     """Return (conformant, production_referenceable, explanation).
 
-    Approval is an independent control from lifecycle. Both must be satisfied;
-    approval never upgrades a non-active lifecycle into production eligibility.
+    Lifecycle and approval are independent schema-controlled fields. Any
+    supported value in each field is a conformant record state; only the
+    active/approved conjunction permits a new production reference.
     """
     lifecycle = str(lifecycle or "").strip().lower()
     approval = str(approval or "").strip().lower()
-    allowed = {
-        "proposed": {"proposed", "under_review"},
-        "planned": {"approved"},
-        "active": {"approved"},
-        "deprecated": {"approved"},
-        "retired": {"approved"},
-    }
-    if lifecycle not in allowed:
+    lifecycle_values = {"proposed", "planned", "active", "deprecated", "retired"}
+    approval_values = {"proposed", "under_review", "approved"}
+    if lifecycle not in lifecycle_values:
         return False, False, f"unsupported lifecycle status '{lifecycle}'"
-    if approval not in allowed[lifecycle]:
-        expected = ", ".join(sorted(allowed[lifecycle]))
-        return False, False, f"approval status '{approval or 'missing'}' is incompatible with lifecycle '{lifecycle}' (expected: {expected})"
+    if approval not in approval_values:
+        return False, False, f"unsupported approval status '{approval or 'missing'}'"
     return True, lifecycle == "active" and approval == "approved", None
 
 
