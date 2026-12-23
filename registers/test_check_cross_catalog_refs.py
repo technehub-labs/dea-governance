@@ -40,12 +40,19 @@ def run(tmp_path,b,pin_state="active",current_state="active"):
 def test_valid_reference_resolves(tmp_path):
     r=run(tmp_path,block()); assert r["summary"]["errors"]==0
     assert r["references"][0]["historical_resolution"]=="resolved"
+    ref=r["references"][0]
+    assert ref["pinned_authoritative_state"]=="active"
+    assert ref["current_authoritative_state"]=="active"
+    assert ref["current_version"]=="2.0.0"
+    assert ref["pin_drift"] is True
 
 def test_current_retirement_is_revalidation_not_historical_failure(tmp_path):
     r=run(tmp_path,block(),current_state="retired")
     assert r["summary"]["errors"]==0
     assert any(x["rule"]=="XREF-002" and x["severity"]=="warning" for x in r["findings"])
     assert r["references"][0]["rooted_identity_preserved"] is True
+    assert r["references"][0]["current_authoritative_state"]=="retired"
+    assert r["references"][0]["current_state_source"]=="state"
 
 def test_non_active_pinned_target_fails(tmp_path):
     b=block(); b["lifecycle_status"]="candidate"
