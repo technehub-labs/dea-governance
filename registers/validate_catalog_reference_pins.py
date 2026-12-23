@@ -140,6 +140,15 @@ def validate(manifest: dict[str, Any], portfolio: dict[str, Any], manifest_path:
         selectors = [key for key in ("path", "paths_glob", "records_glob", "paths_from_index") if declaration.get(key)]
         if len(selectors) > 1:
             fail(errors, where, "declaration may specify only one of path, paths_glob, records_glob or paths_from_index")
+        if declaration.get("paths_from_index"):
+            for key, default in (("index_entries_path", "domains"), ("index_file_field", "index")):
+                value = declaration.get(key, default)
+                if not isinstance(value, str) or not value.strip():
+                    fail(errors, where, f"declaration.{key} must be a non-empty string")
+            index_path = PurePosixPath(declaration["paths_from_index"])
+            if index_path.is_absolute() or ".." in index_path.parts:
+                fail(errors, where, "declaration.paths_from_index must stay within the snapshot")
+
         for key in ("entities_path", "id_field", "lifecycle_field"):
             value = declaration.get(key)
             if value is not None and (not isinstance(value, str) or not value.strip()):
@@ -152,15 +161,6 @@ def validate(manifest: dict[str, Any], portfolio: dict[str, Any], manifest_path:
             value = declaration["approval_field"]
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 fail(errors, where, "declaration.approval_field must be a non-empty dotted path or null")
-
-        if declaration.get("paths_from_index"):
-            for key in ("index_entries_path", "index_file_field"):
-                value = declaration.get(key, "domains" if key == "index_entries_path" else "index")
-                if not isinstance(value, str) or not value.strip():
-                    fail(errors, where, f"declaration.{key} must be a non-empty string")
-            index_path = PurePosixPath(declaration["paths_from_index"])
-            if index_path.is_absolute() or ".." in index_path.parts:
-                fail(errors, where, "declaration.paths_from_index must stay within the snapshot")
 
         for view in ("pinned", "current"):
             item = spec.get(view)

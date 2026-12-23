@@ -93,18 +93,19 @@ Some catalogue families publish their authoritative declaration across multiple 
 - `path`: one declaration file containing an entity list (default `CATALOG.yaml`).
 - `paths_glob`: multiple declaration files, each containing an entity list at `entities_path`.
 - `records_glob`: multiple files where each file is one entity record; `entities_path` is not used.
+- `paths_from_index`: a root index enumerates the complete set of domain-index files; only those paths are read.
 
 All matched files must remain within the immutable snapshot. Empty matches and duplicate entity identifiers are errors. Dotted field paths are supported for nested lifecycle values. The configured lifecycle field is read from each declaration row; `admission_field` defaults to `state` and takes precedence when present. Set it to null only when the declaration surface has no separate admission field.
 
 ### Observed OpenDEA declaration surfaces
 
-A first-pass inspection of the current public repositories identifies these adapter candidates:
+Repository inspection identifies the following declaration surfaces. The Concepts adapter is owner-confirmed under CR-CON-08; the other two rows remain observational candidates pending owner confirmation:
 
 | Catalogue | Observed declaration surface | Candidate selector |
 |---|---|---|
 | Information System Components | Domain-level indexes under `entities/v1-alpha/components/*/index.yaml`; each contains `components` rows with `id` and `status`. | `paths_glob`, `entities_path: components`, `lifecycle_field: status` |
-| System Functions | Root index `entities/v1-alpha/index.yaml` enumerates the complete domain indexes; each contains `functions` rows with `id` and `lifecycle_status`. | `paths_from_index: entities/v1-alpha/index.yaml`, `index_entries_path: domains`, `index_file_field: index`, `entities_path: functions`, `lifecycle_field: lifecycle_status`, `admission_field: null` |
-| Concepts | One record per file under `entities/concepts/*.yaml`; records carry `id` and nested `lifecycle.status`. | `records_glob`, `lifecycle_field: lifecycle.status` |
+| System Functions | Root index `entities/v1-alpha/index.yaml` enumerates the complete domain-index set; each contains `functions` rows with `id` and `lifecycle_status`. | `paths_from_index`, `index_entries_path: domains`, `index_file_field: index`, `entities_path: functions`, `lifecycle_field: lifecycle_status` |
+| Concepts (owner-confirmed) | One record per file under `entities/concepts/*.yaml`; canonical `id`, nested `lifecycle.status`, and no separate admission field. Admission evidence is in `provenance.change_history`. | `records_glob`, `lifecycle_field: lifecycle.status`, `admission_field: null` |
 
 The concepts repository's `reconciliation/target-index.yaml` is a pinned *outbound target snapshot*, not its entity declaration surface; it must not be used as the Concepts entity index.
 
@@ -116,7 +117,7 @@ Other register rows marked `index: bespoke` require qualification rather than au
 - **Blueprints** has no populated entity declaration surface in the inspected tree; its register state is skeleton. It is not yet a resolvable target catalogue.
 - **Application Components** and **System Functions** have hierarchical indexes; their root indexes describe domains and counts, while the domain indexes carry the entity rows.
 
-These are observed current repository shapes, not ratified owner adapter assignments. Before operational adoption, each catalogue owner must confirm the authoritative surface, lifecycle semantics, pin versions and immutable commit SHAs in the consumer's pin manifest.
+Except for Concepts, these are observed current repository shapes, not ratified owner adapter assignments. The Concept declaration surface and lifecycle/admission semantics are owner-confirmed in `registers/catalog-reference-adoption.yaml`. Its source observation is recorded separately from pin approval: the current `main` SHA is an unreleased reproducibility baseline, not a production version pin. Every consumer still requires an explicitly approved historical/current version-and-SHA pair in its operational pin manifest.
 
 
 ## Independent lifecycle and approval controls
@@ -144,14 +145,32 @@ The confirmed lifecycle/approval combinations are:
 | deprecated | approved | valid | no; existing references require migration/continuity handling |
 | retired | approved | valid | no; historical resolution only |
 
-Every other pairing is non-conforming and fails validation. Missing approval status is also non-conforming. The validator records lifecycle and approval separately in temporal evidence, checks the pinned pair for historical eligibility, and assesses the current pair for continued-use revalidation. It does not silently normalise an incompatible pair.
+The two fields are validated independently against their respective schema-controlled enumerations; no cross-field pairing is imposed by the catalogue schema. Only the `active` plus `approved` conjunction is eligible for a new production reference. Other schema-valid combinations remain valid record states but are not referenceable for new production use. Missing or unknown values fail conformance. The validator records lifecycle and approval separately in temporal evidence, checks the pinned pair for historical eligibility, and assesses the current pair for continued-use revalidation.
 
 The Integration Interfaces owner confirmation is recorded in `registers/catalog-reference-adoption.yaml`. The observed current source commit is recorded there as evidence, not as a production pin. The catalogue has no published release tag; `v1-alpha` identifies the record layout, not a release. Production preflight remains blocked until the owner approves both the historical pinned version/revision and current version/revision pair.
 
 
+## Information System Services adoption
+
+The owner-confirmed ISS declaration uses one authoritative record per file:
+
+~~~yaml
+declaration:
+  records_glob: entities/v1-alpha/services/*/*/service.yaml
+  id_field: id
+  lifecycle_field: lifecycle_status
+  admission_field: null
+  approval_field: governance.approval_status
+~~~
+
+The ISS lifecycle and governance approval fields are independent. New production references require both `lifecycle_status: active` and `governance.approval_status: approved`, in addition to the catalogue's own admission and conformance gates. The adapter must not map approval into `admission_field`, because doing so would overwrite lifecycle and erase the conjunctive rule.
+
+The owner-confirmed historical source snapshot is `d06806e6fe2d1083bb90f9727368528476668bc2`. The current `main` observation is `7e54586dfb7ff4148d65b561c6707cef9b6660ea`; comparison shows only the CR-024 declaration and its index were added after the historical snapshot, with no service-record changes. The latter is recorded as an observation, not an approved current pin. Operational preflight remains blocked until the owner approves version labels and the current immutable revision.
+
+
 ## Root-index-enumerated declaration adapters
 
-Where a catalogue's root index defines the complete set of domain indexes, use `paths_from_index` instead of a broad glob. This preserves the owner's completeness boundary: only paths enumerated by the root index are read, and an unlisted directory cannot silently become part of the published entity inventory.
+Where a catalogue root index defines the complete set of domain indexes, use `paths_from_index` rather than a broad filesystem glob. The adapter resolves only the paths listed by that root index. Unlisted directories cannot silently become part of the authoritative entity population.
 
 For the Information System Function Catalogue:
 
@@ -166,4 +185,4 @@ declaration:
   admission_field: null
 ~~~
 
-Each index path is resolved relative to the root index's directory and must remain within the immutable snapshot. Empty lists, missing files, duplicate paths, and path traversal are rejected. The adapter then reads the `functions` collection in each enumerated domain index. The root index's `domains` list, not a filesystem glob, is the authoritative domain population.
+Each listed path is resolved relative to the root index and must remain within the immutable snapshot. Empty lists, missing files, duplicate paths and path traversal are rejected. The selected `functions` collections are then indexed by `id`. This follows the owner's declared authority boundary rather than inferring completeness from directory layout.

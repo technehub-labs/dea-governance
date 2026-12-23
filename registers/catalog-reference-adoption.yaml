@@ -39,36 +39,44 @@ catalogs:
 
   - catalog_id: urn:opendea:catalog:concepts
     repository: technehub-labs/dea-catalog-concepts
-    adoption_state: awaiting_owner_confirmation
+    adoption_state: owner_confirmed
     owner_evidence:
       issue: https://github.com/technehub-labs/dea-catalog-concepts/issues/11
-      confirmed_by: null
-      confirmed_at: null
-      evidence: null
-    observed_declaration_candidate:
-      selector: records_glob
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-concepts/issues/11#issuecomment-7978546209
+    confirmed_declaration:
       records_glob: entities/concepts/*.yaml
       id_field: id
       lifecycle_field: lifecycle.status
       admission_field: null
+    source_observation:
+      branch: main
+      commit: dad90eb800dafc138767f58872dabaf3e73eb1ff
+      observed_at: '2026-12-23'
+      release_tag: null
+      version_label: unreleased
+      note: >-
+        The owner-confirmed main revision after CR-CON-08 merged. This is an
+        immutable reproducibility baseline only; the catalogue has no published
+        production release and this observation does not approve production use.
+    pin_status: awaiting_owner_approved_revision_pair
     pin:
       pinned_version: null
       pinned_commit: null
       current_version: null
       current_commit: null
     outstanding:
-      - Confirm authoritative and complete record scope.
-      - Confirm identifier and lifecycle semantics and permitted values.
-      - Confirm whether a separate admission rule applies.
-      - Identify owner-approved historical and current revisions.
-      - Do not use reconciliation/target-index.yaml as the entity declaration surface; it is an outbound target snapshot.
+      - Select and approve an immutable historical pinned version label and full commit SHA for each consumer context.
+      - Approve a current version label and immutable revision for continued-use comparison; the observed main revision is not a production pin.
+      - Populate the operational pin pair only after both version labels and revisions are explicitly owner-approved.
 
   - catalog_id: urn:opendea:catalog:system-functions
     repository: technehub-labs/dea-catalog-system-functions
     adoption_state: owner_confirmed
     owner_evidence:
       issue: https://github.com/technehub-labs/dea-catalog-system-functions/issues/25
-      confirmed_by: Emmanuel A. Otchere
+      confirmed_by: emmanuel-a-otchere
       confirmed_at: '2026-12-23'
       evidence: https://github.com/technehub-labs/dea-catalog-system-functions/issues/25#issuecomment-7978213034
     confirmed_declaration:
@@ -102,28 +110,39 @@ catalogs:
 
   - catalog_id: urn:opendea:catalog:information-system-services
     repository: technehub-labs/dea-catalog-information-system-services
-    adoption_state: awaiting_owner_confirmation
+    adoption_state: owner_confirmed
     owner_evidence:
       issue: https://github.com/technehub-labs/dea-catalog-information-system-services/issues/9
-      confirmed_by: null
-      confirmed_at: null
-      evidence: null
-    observed_declaration_candidate:
-      selector: records_glob
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-23'
+      evidence: https://github.com/technehub-labs/dea-catalog-information-system-services/blob/7e54586dfb7ff4148d65b561c6707cef9b6660ea/change-requests/CR-IS-CAT-04A-cr024-adoption.md
+    confirmed_declaration:
       records_glob: entities/v1-alpha/services/*/*/service.yaml
       id_field: id
       lifecycle_field: lifecycle_status
-      admission_field: governance.approval_status
+      admission_field: null
+      approval_field: governance.approval_status
+    source_observation:
+      branch: main
+      commit: 7e54586dfb7ff4148d65b561c6707cef9b6660ea
+      observed_at: '2026-12-23'
+      release_tag: null
+      version_label: null
+      note: >-
+        The owner-confirmed historical snapshot remains d06806e6fe2d1083bb90f9727368528476668bc2.
+        The current main observation contains only the two CR-024 documentation
+        commits after that baseline; no service record files changed. This
+        observation is not treated as an approved current pin or release.
+    pin_status: awaiting_owner_approved_version_labels_and_current_revision
     pin:
       pinned_version: null
-      pinned_commit: null
+      pinned_commit: d06806e6fe2d1083bb90f9727368528476668bc2
       current_version: null
       current_commit: null
     outstanding:
-      - Confirm authoritative and complete service-record scope.
-      - Confirm identifier and lifecycle semantics and permitted values.
-      - Define approval-status semantics and precedence relative to lifecycle.
-      - Identify owner-approved historical and current revisions.
+      - Assign an owner-approved immutable version label to the confirmed historical snapshot; do not misrepresent it as a published release.
+      - Approve the current source revision and its immutable version label, or explicitly retain the historical snapshot as the current validation baseline.
+      - Populate the operational pin pair only after the version labels and current revision are owner-approved.
 
   - catalog_id: urn:opendea:catalog:integration-interfaces
     repository: technehub-labs/dea-catalog-integration-interfaces

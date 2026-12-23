@@ -209,12 +209,9 @@ def test_declaration_adapter_rejects_glob_path_escape(tmp_path):
 
 def test_integration_interface_lifecycle_approval_matrix():
     valid = [
-        ("proposed", "proposed", False),
-        ("proposed", "under_review", False),
-        ("planned", "approved", False),
-        ("active", "approved", True),
-        ("deprecated", "approved", False),
-        ("retired", "approved", False),
+        (lifecycle, approval, lifecycle == "active" and approval == "approved")
+        for lifecycle in ("proposed", "planned", "active", "deprecated", "retired")
+        for approval in ("proposed", "under_review", "approved")
     ]
     for lifecycle, approval, production in valid:
         conformant, referenceable, error = approval_pair_status(lifecycle, approval)
@@ -222,12 +219,8 @@ def test_integration_interface_lifecycle_approval_matrix():
         assert referenceable is production
 
     invalid = [
-        ("proposed", "approved"),
-        ("planned", "under_review"),
-        ("active", "proposed"),
-        ("active", "under_review"),
-        ("deprecated", "under_review"),
-        ("retired", "proposed"),
+        ("unknown-lifecycle", "approved"),
+        ("active", "pending"),
         ("active", None),
     ]
     for lifecycle, approval in invalid:
@@ -334,6 +327,109 @@ def test_integration_interface_incompatible_pinned_pair_fails(tmp_path):
     assert any(item["rule"] == "XREF-003" and item["severity"] == "error" for item in report["findings"])
 
 
+def iss_snapshot(path, lifecycle, approval):
+    record_dir = path / "entities" / "v1-alpha" / "services" / "platform" / "identity"
+    record_dir.mkdir(parents=True)
+    (record_dir / "service.yaml").write_text(yaml.safe_dump({
+        "id": "dea:information-system-service-identity",
+        "lifecycle_status": lifecycle,
+        "governance": {"approval_status": approval},
+    }))
+    subprocess.run(["git", "init", "-q", str(path)], check=True)
+    subprocess.run(["git", "-C", str(path), "config", "user.email", "test@example.invalid"], check=True)
+    subprocess.run(["git", "-C", str(path), "config", "user.name", "Test"], check=True)
+    subprocess.run(["git", "-C", str(path), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(path), "commit", "-qm", "ISS snapshot"], check=True)
+    return subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
+
+
+def validate_iss_pair(tmp_path, pinned_lifecycle, pinned_approval, current_lifecycle, current_approval):
+    pin = tmp_path / "pin"
+    current = tmp_path / "current"
+    pin_sha = iss_snapshot(pin, pinned_lifecycle, pinned_approval)
+    current_sha = iss_snapshot(current, current_lifecycle, current_approval)
+    catalog_id = "urn:opendea:catalog:information-system-services"
+    portfolio = {"catalogs": [{
+        "repo": "dea-catalog-information-system-services",
+        "catalog_id": catalog_id,
+    }]}
+    declaration = {
+        "records_glob": "entities/v1-alpha/services/*/*/service.yaml",
+        "id_field": "id",
+        "lifecycle_field": "lifecycle_status",
+        "admission_field": None,
+        "approval_field": "governance.approval_status",
+    }
+    manifest = {"catalogs": {catalog_id: {
+        "repository": "technehub-labs/dea-catalog-information-system-services",
+        "declaration": declaration,
+        "pinned": {"version": "test-pin", "commit": pin_sha, "path": str(pin)},
+        "current": {"version": "test-current", "commit": current_sha, "path": str(current)},
+    }}}
+    consumer = tmp_path / "consumer"
+    consumer.mkdir()
+    ref = {
+        "catalog": catalog_id,
+        "pinned_version": "test-pin",
+        "entity_id": "dea:information-system-service-identity",
+        "lifecycle_status": pinned_lifecycle,
+        "role": "information",
+    }
+    (consumer / "artifact.yaml").write_text(yaml.safe_dump({"dependency": {"catalog_ref": ref}}))
+    manifest_path = tmp_path / "pins.yaml"
+    manifest_path.write_text(yaml.safe_dump(manifest))
+    return validate(portfolio, manifest, consumer, manifest_path)
+
+
+def test_iss_adapter_keeps_lifecycle_and_approval_separate():
+    declaration = {
+        "records_glob": "entities/v1-alpha/services/*/*/service.yaml",
+        "id_field": "id",
+        "lifecycle_field": "lifecycle_status",
+        "admission_field": None,
+        "approval_field": "governance.approval_status",
+    }
+    assert declaration["lifecycle_field"] != declaration["approval_field"]
+    assert declaration["admission_field"] is None
+
+
+def test_iss_active_approved_reference_is_admissible(tmp_path):
+    report = validate_iss_pair(tmp_path, "active", "approved", "active", "approved")
+    ref = report["references"][0]
+    assert report["summary"]["errors"] == 0
+    assert ref["historical_resolution"] == "resolved"
+    assert ref["pinned_authoritative_state"] == "active"
+    assert ref["pinned_approval_status"] == "approved"
+    assert ref["current_authoritative_state"] == "active"
+    assert ref["current_approval_status"] == "approved"
+    assert ref["pinned_state_source"] == "lifecycle_status"
+    assert ref["pinned_approval_source"] == "governance.approval_status"
+
+
+def test_iss_active_but_unapproved_reference_fails(tmp_path):
+    report = validate_iss_pair(tmp_path, "active", "proposed", "active", "approved")
+    assert report["summary"]["errors"] > 0
+    assert any(item["rule"] == "XREF-003" and item["severity"] == "error" for item in report["findings"])
+
+
+def test_iss_approved_but_deprecated_reference_fails_new_adoption(tmp_path):
+    report = validate_iss_pair(tmp_path, "deprecated", "approved", "deprecated", "approved")
+    assert report["summary"]["errors"] > 0
+    assert any(item["rule"] == "XREF-002" and item["severity"] == "error" for item in report["findings"])
+
+
+def test_iss_current_approval_change_requires_revalidation_not_identity_invalidation(tmp_path):
+    report = validate_iss_pair(tmp_path, "active", "approved", "active", "under_review")
+    ref = report["references"][0]
+    assert ref["historical_resolution"] == "resolved"
+    assert ref["rooted_identity_preserved"] is True
+    assert ref["revalidation_required"] is True
+    assert ref["pinned_approval_status"] == "approved"
+    assert ref["current_approval_status"] == "under_review"
+    assert any(item["rule"] == "XREF-003" and item["severity"] == "warning" for item in report["findings"])
+    assert report["summary"]["errors"] == 0
+
+
 
 def test_paths_from_root_index_uses_only_enumerated_domain_indexes(tmp_path):
     base = tmp_path / "entities" / "v1-alpha"
@@ -380,6 +476,8 @@ def test_paths_from_root_index_rejects_escaping_domain_path(tmp_path):
     try:
         index(tmp_path, {
             "paths_from_index": "entities/v1-alpha/index.yaml",
+            "index_entries_path": "domains",
+            "index_file_field": "index",
             "entities_path": "functions",
             "id_field": "id",
             "lifecycle_field": "lifecycle_status",
@@ -389,3 +487,29 @@ def test_paths_from_root_index_rejects_escaping_domain_path(tmp_path):
         assert "must stay within snapshot root" in str(exc)
     else:
         raise AssertionError("escaping root-index path was accepted")
+
+
+def test_paths_from_root_index_rejects_duplicate_domain_path(tmp_path):
+    base = tmp_path / "entities" / "v1-alpha"
+    (base / "domains" / "identity").mkdir(parents=True)
+    (base / "index.yaml").write_text(yaml.safe_dump({
+        "domains": [
+            {"index": "domains/identity/index.yaml"},
+            {"index": "domains/identity/index.yaml"},
+        ],
+    }))
+    (base / "domains" / "identity" / "index.yaml").write_text(yaml.safe_dump({
+        "functions": [{"id": "dea:isf-identity", "lifecycle_status": "planned"}]
+    }))
+    try:
+        index(tmp_path, {
+            "paths_from_index": "entities/v1-alpha/index.yaml",
+            "entities_path": "functions",
+            "id_field": "id",
+            "lifecycle_field": "lifecycle_status",
+            "admission_field": None,
+        })
+    except ValueError as exc:
+        assert "duplicate declaration index entry" in str(exc)
+    else:
+        raise AssertionError("duplicate root-index entry was accepted")

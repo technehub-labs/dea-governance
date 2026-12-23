@@ -130,6 +130,13 @@ The org-wide normative CR establishing the 12 EGV-001..012 requirements for enti
 - Added illustrative adapter configurations; no owner pin manifests or unverified commit pins were created.
 
 
+## 2026-12-23 — Concepts adoption qualification
+
+- Recorded the Concept catalogue owner's CR-CON-08 confirmation in the central CR-024 adoption register, including the record-per-file declaration glob, canonical `id`, nested `lifecycle.status`, and `admission_field: null`.
+- Linked the durable owner attestation and recorded the merged `main` SHA as an unreleased reproducibility baseline, not a production release or approved pin.
+- Kept the operational pin pair empty pending explicit owner approval of historical and current version labels and immutable revisions.
+- Updated the validator and pin-manifest guidance to distinguish owner-confirmed adapter semantics from production pin approval.
+
 ## 2026-12-23 — Integration Interfaces adoption qualification
 
 - Recorded the catalogue owner's confirmation of the authoritative one-record-per-file declaration surface, canonical identifier field, lifecycle field and separate approval-status field.
@@ -137,3 +144,21 @@ The org-wide normative CR establishing the 12 EGV-001..012 requirements for enti
 - Added an independent approval-field adapter and conjunctive lifecycle/approval eligibility checks. Approval no longer overwrites record lifecycle.
 - Added regression coverage for the confirmed lifecycle/approval matrix, missing approval values and record-file field extraction.
 - Kept operational pin preflight blocked pending owner approval of both historical and current immutable version/commit pairs; no release label or historical pin was invented.
+
+
+## 2026-12-23 — Information System Services adoption qualification
+
+- Recorded the ISS owner's confirmation of the authoritative one-record-per-file declaration surface, canonical `id`, lifecycle field, and separate governance approval field.
+- Corrected the ISS adapter candidate to use `admission_field: null` and `approval_field: governance.approval_status`; approval must not overwrite lifecycle.
+- Added ISS-specific regression tests for active/approved eligibility, active/unapproved rejection, deprecated/approved rejection, and current approval change as a continued-use revalidation signal.
+- Recorded the owner-confirmed historical source SHA and the observed current main SHA separately. The current observation is not represented as an approved pin.
+- Kept operational pin preflight blocked pending owner approval of immutable version labels and the current revision.
+
+
+## 2026-12-23 — System Functions adoption qualification
+
+- Recorded the Information System Function domain owner's confirmation, evidence thread, lifecycle semantics and absence of a separate admission field.
+- Replaced the broad domain-index glob candidate with a root-index-enumerated adapter; only domain indexes named by the authoritative root index are read.
+- Added snapshot-root containment, empty-index, missing-file, duplicate-path and path-traversal safeguards, plus tests that prove unlisted directories are excluded.
+- Recorded the owner-approved `v1-alpha/index-1.3` revision and kept planning/design-time resolution distinct from production referenceability.
+- Preserved the Integration Interfaces and Information System Services adoption records and their independent lifecycle/approval validation behavior.
