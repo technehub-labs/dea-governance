@@ -25,7 +25,7 @@ The machine-readable register is `registers/catalog-reference-adoption.yaml`. It
 | Information System Services | [Issue #9](https://github.com/technehub-labs/dea-catalog-information-system-services/issues/9) | Record-per-file; `id`; `lifecycle_status`; `governance.approval_status` | Awaiting owner confirmation |
 | Integration Interfaces | [Issue #11](https://github.com/technehub-labs/dea-catalog-integration-interfaces/issues/11) | Record-per-file; `id`; `lifecycle_status`; `governance.approval_status` | Awaiting owner confirmation |
 
-The remaining four entries are candidate shapes observed in repository trees, not ratified adapter assignments. The System Functions declaration is owner-confirmed in [Issue #25](https://github.com/technehub-labs/dea-catalog-system-functions/issues/25#issuecomment-7978213034); its adapter follows only the domain-index paths enumerated by the root index. A lack of response from other owners remains pending, not treated as approval.
+These are candidate shapes observed in repository trees, not ratified adapter assignments. The issue threads are the evidence collection points. A lack of maintainer response is recorded as pending, not treated as approval.
 
 ## Pin and evidence rules
 
@@ -33,8 +33,8 @@ The remaining four entries are candidate shapes observed in repository trees, no
 - A branch name or mutable tag is not an immutable pin. Use the full commit SHA and verify the prepared snapshot HEAD.
 - Keep the historical pin and current comparison revision separate. Current drift can trigger revalidation; it does not rewrite historical rooted identity.
 - Configure the authoritative admission field only when the owner confirms its meaning. Where no separate admission field exists, explicitly configure that fact rather than assuming a default.
-- For System Functions, the approved label is `v1-alpha/index-1.3` at `0bf44e27587a969481f7fdd2259c8f3b26d4a998`. The same revision supplies historical and current views because no distinct later comparison revision was approved.
-- All 644 functions in that snapshot are `planned`; resolution permits planning/design-time use only and does not establish implementation or operational availability. The production gate remains unchanged; a separate non-production validation mode is still outstanding.
+- For System Functions, the approved label is `v1-alpha/index-1.3` at `0bf44e27587a969481f7fdd2259c8f3b26d4a998`; the same revision supplies historical and current views because no distinct later comparison revision was approved.
+- All 644 functions in that snapshot are `planned`; resolution permits planning/design-time use only and does not establish implementation or operational availability. The production gate remains unchanged; a separate non-production validation mode is outstanding.
 - Do not activate a candidate adapter merely because the repository contains matching files.
 - Keep runtime catalogue resolution out of scope. Snapshot preparation and validation are governance/build-time operations.
 

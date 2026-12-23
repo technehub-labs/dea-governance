@@ -430,7 +430,6 @@ def test_iss_current_approval_change_requires_revalidation_not_identity_invalida
     assert report["summary"]["errors"] == 0
 
 
-
 def test_paths_from_root_index_uses_only_enumerated_domain_indexes(tmp_path):
     base = tmp_path / "entities" / "v1-alpha"
     (base / "domains" / "identity").mkdir(parents=True)
@@ -470,9 +469,7 @@ def test_paths_from_root_index_uses_only_enumerated_domain_indexes(tmp_path):
 def test_paths_from_root_index_rejects_escaping_domain_path(tmp_path):
     base = tmp_path / "entities" / "v1-alpha"
     base.mkdir(parents=True)
-    (base / "index.yaml").write_text(yaml.safe_dump({
-        "domains": [{"index": "../../outside/index.yaml"}]
-    }))
+    (base / "index.yaml").write_text(yaml.safe_dump({"domains": [{"index": "../../outside/index.yaml"}]}))
     try:
         index(tmp_path, {
             "paths_from_index": "entities/v1-alpha/index.yaml",
@@ -492,23 +489,15 @@ def test_paths_from_root_index_rejects_escaping_domain_path(tmp_path):
 def test_paths_from_root_index_rejects_duplicate_domain_path(tmp_path):
     base = tmp_path / "entities" / "v1-alpha"
     (base / "domains" / "identity").mkdir(parents=True)
-    (base / "index.yaml").write_text(yaml.safe_dump({
-        "domains": [
-            {"index": "domains/identity/index.yaml"},
-            {"index": "domains/identity/index.yaml"},
-        ],
-    }))
+    (base / "index.yaml").write_text(yaml.safe_dump({"domains": [
+        {"index": "domains/identity/index.yaml"}, {"index": "domains/identity/index.yaml"}]}))
     (base / "domains" / "identity" / "index.yaml").write_text(yaml.safe_dump({
-        "functions": [{"id": "dea:isf-identity", "lifecycle_status": "planned"}]
-    }))
+        "functions": [{"id": "dea:isf-identity", "lifecycle_status": "planned"}]}))
     try:
         index(tmp_path, {
             "paths_from_index": "entities/v1-alpha/index.yaml",
-            "entities_path": "functions",
-            "id_field": "id",
-            "lifecycle_field": "lifecycle_status",
-            "admission_field": None,
-        })
+            "entities_path": "functions", "id_field": "id",
+            "lifecycle_field": "lifecycle_status", "admission_field": None})
     except ValueError as exc:
         assert "duplicate declaration index entry" in str(exc)
     else:

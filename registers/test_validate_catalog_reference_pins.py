@@ -116,7 +116,6 @@ def test_rejects_manifest_owner_evidence_not_matching_central_register(tmp_path)
     assert any("does not match central owner evidence" in error for error in errors)
 
 
-
 def test_accepts_root_index_declaration_adapter_when_owner_confirmed(tmp_path):
     manifest, portfolio, adoption = base_documents(tmp_path)
     declaration = {

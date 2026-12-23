@@ -161,4 +161,4 @@ The org-wide normative CR establishing the 12 EGV-001..012 requirements for enti
 - Replaced the broad domain-index glob candidate with a root-index-enumerated adapter; only domain indexes named by the authoritative root index are read.
 - Added snapshot-root containment, empty-index, missing-file, duplicate-path and path-traversal safeguards, plus tests that prove unlisted directories are excluded.
 - Recorded the owner-approved `v1-alpha/index-1.3` revision and kept planning/design-time resolution distinct from production referenceability.
-- Preserved the Integration Interfaces and Information System Services adoption records and their independent lifecycle/approval validation behavior.
+- Preserved the Concepts, Integration Interfaces and Information System Services adoption records and their independent validation behavior.
