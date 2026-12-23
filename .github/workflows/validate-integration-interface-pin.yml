@@ -39,6 +39,12 @@ jobs:
           --adoption registers/catalog-reference-adoption.yaml
       - name: Fetch and verify both immutable catalogue snapshots
         run: python registers/prepare_catalog_snapshots.py --pins registers/catalog-reference-pins.yaml
+      - name: Audit all 627 immutable interface records
+        run: >-
+          python registers/audit_integration_interface_approval.py
+          --snapshot registers/snapshots/integration-interfaces-pinned
+          --expected-record-count 627
+          --output integration-interface-lifecycle-approval-audit.json
       - name: Verify expected production-eligibility rejection against real source record
         shell: bash
         run: |
@@ -81,5 +87,7 @@ jobs:
         if: always()
         with:
           name: integration-interface-immutable-snapshot-report
-          path: integration-interface-xref-report.json
+          path: |
+            integration-interface-xref-report.json
+            integration-interface-lifecycle-approval-audit.json
           if-no-files-found: warn
