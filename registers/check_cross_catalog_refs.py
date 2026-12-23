@@ -26,6 +26,14 @@ def approval_pair_status(lifecycle: str, approval: str | None):
     """
     lifecycle = str(lifecycle or "").strip().lower()
     approval = str(approval or "").strip().lower()
+    # Keep the production gate explicit: active lifecycle requires approval_status=approved.
+    # This guard also prevents any adapter or future vocabulary extension from
+    # treating active/proposed as merely non-production rather than non-conformant.
+    if lifecycle == "active" and approval != "approved":
+        return False, False, (
+            f"approval status '{approval or 'missing'}' is incompatible with "
+            "lifecycle 'active' (expected: approved)"
+        )
     allowed = {
         "proposed": {"proposed", "under_review"},
         "planned": {"approved"},
