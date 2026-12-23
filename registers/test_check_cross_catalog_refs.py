@@ -128,8 +128,8 @@ def test_bespoke_declaration_adapter_resolves_custom_index_and_fields(tmp_path):
     assert report["references"][0]["historical_resolution"]=="resolved"
     assert report["references"][0]["pinned_state_source"]=="admission"
     assert report["references"][0]["current_state_source"]=="admission"
-    assert report["references"][0]["pinned_authoritative_state"]=="active"
-    assert report["references"][0]["current_authoritative_state"]=="active"
+    assert report["references"][0]["pinned_authoritative_state"]=="canonical"
+    assert report["references"][0]["current_authoritative_state"]=="canonical"
 
 def test_source_scan_supports_exact_and_glob_exclusions(tmp_path):
     (tmp_path/"artifact.yaml").write_text(yaml.safe_dump({"catalog_ref":block()}))
