@@ -80,3 +80,36 @@ source_scan:
 ~~~
 
 Exclusions are deliberately narrow and path-based. Absolute paths and parent-directory traversal are rejected. They do not suppress references by identifier prefix, field name, or broad semantic category. The catalogue declaration files are not scanned as consumer artifacts. Exclusion decisions should be reviewed and retained as evidence in the consumer's pin manifest.
+
+
+## Multi-file declaration adapters
+
+Some catalogue families publish their authoritative declaration across multiple domain indexes or one-record-per-file entity documents. The adapter supports three mutually exclusive selectors:
+
+- `path`: one declaration file containing an entity list (default `CATALOG.yaml`).
+- `paths_glob`: multiple declaration files, each containing an entity list at `entities_path`.
+- `records_glob`: multiple files where each file is one entity record; `entities_path` is not used.
+
+All matched files must remain within the immutable snapshot. Empty matches and duplicate entity identifiers are errors. Dotted field paths are supported for nested lifecycle values. The configured lifecycle field is read from each declaration row; an optional `admission_field` takes precedence when present.
+
+### Observed OpenDEA declaration surfaces
+
+A first-pass inspection of the current public repositories identifies these adapter candidates:
+
+| Catalogue | Observed declaration surface | Candidate selector |
+|---|---|---|
+| Information System Components | Domain-level indexes under `entities/v1-alpha/components/*/index.yaml`; each contains `components` rows with `id` and `status`. | `paths_glob`, `entities_path: components`, `lifecycle_field: status` |
+| System Functions | Domain-level indexes under `entities/v1-alpha/domains/*/index.yaml`; each contains `functions` rows with `id` and `lifecycle_status`. | `paths_glob`, `entities_path: functions`, `lifecycle_field: lifecycle_status` |
+| Concepts | One record per file under `entities/concepts/*.yaml`; records carry `id` and nested `lifecycle.status`. | `records_glob`, `lifecycle_field: lifecycle.status` |
+
+The concepts repository's `reconciliation/target-index.yaml` is a pinned *outbound target snapshot*, not its entity declaration surface; it must not be used as the Concepts entity index.
+
+Other register rows marked `index: bespoke` require qualification rather than automatic treatment:
+
+- **Roles** and **Skills** now expose root `CATALOG.yaml` files with `catalog.entities`, `id` and `lifecycle_status`. The historical bespoke designation does not require a custom adapter for the observed current shape.
+- **Performance Metrics** exposes `CATALOG.yaml` with `catalog.entities`, but uses `lifecycle_status: admitted`. The validator's production-referenceable lifecycle vocabulary does not currently equate `admitted` with `active` or `canonical`. Do not silently normalize this value; obtain the catalogue owner's lifecycle/admission semantics before enabling production references.
+- **Tenets** exposes a standard `CATALOG.yaml` but currently declares an empty entity list.
+- **Blueprints** has no populated entity declaration surface in the inspected tree; its register state is skeleton. It is not yet a resolvable target catalogue.
+- **Application Components** and **System Functions** have hierarchical indexes; their root indexes describe domains and counts, while the domain indexes carry the entity rows.
+
+These are observed current repository shapes, not ratified owner adapter assignments. Before operational adoption, each catalogue owner must confirm the authoritative surface, lifecycle semantics, pin versions and immutable commit SHAs in the consumer's pin manifest.
