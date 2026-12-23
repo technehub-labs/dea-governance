@@ -4,6 +4,11 @@ All notable changes to this repository are documented here. Format follows [Keep
 
 ## [Unreleased]
 
+### Portfolio reconciliation accuracy
+
+R2 now distinguishes an inaccessible private repository (GitHub 403/404 without repository access) from a confirmed missing repository, reporting the former as unverifiable rather than asserting non-existence. The portfolio register records private visibility for the two archived repositories whose contents are not available to the workflow token. R3 now reports an indeterminate state when a repository has entity YAML records but no standard `CATALOG.yaml`; it does not infer canonical admission from file presence. These cases remain warnings pending suitable access or owner-confirmed declaration and lifecycle semantics. Added regression tests for private-repository access classification.
+
+
 ### CR-024 implementation tranche
 
 Adds stable canonical catalog identities to all 54 portfolio entries; an offline validator for exact five-key catalog references; immutable pinned/current snapshot verification; distinct historical-resolution and continued-use results; declaration adapters for single-file, multi-file and record-per-file catalogues; source-scan exclusions; and an owner-confirmed pin-manifest preflight. The preflight binds each canonical catalogue identity to the portfolio-owned repository, requires owner evidence for declaration authority and lifecycle semantics, and rejects mutable revisions and unsafe or duplicate snapshot paths. This remains an implementation and adoption tranche: production manifests, owner confirmations, reproducible pilot evidence and Agentic-Operation runtime-independence assurance remain outstanding.
