@@ -1,8 +1,6 @@
 from pathlib import Path
 
-import yaml
-
-from validate_catalog_reference_pins import validate
+from registers.validate_catalog_reference_pins import validate
 
 
 SHA_A = "a" * 40
