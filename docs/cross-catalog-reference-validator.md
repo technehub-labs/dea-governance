@@ -51,9 +51,6 @@ The pin manifest may provide a `declaration` mapping per catalogue. This allows 
 Supported selectors are:
 
 - `path`: declaration file relative to the snapshot root (default: `CATALOG.yaml`).
-- `paths_glob`: multiple declaration files selected by a snapshot-relative glob.
-- `records_glob`: one entity record per file selected by a snapshot-relative glob.
-- `paths_from_index`: read a root index and use its enumerated relative file paths; configure `index_entries_path` (default `domains`) and `index_file_field` (default `index`) to identify the list and path field.
 - `entities_path`: dot-separated mapping path to the entity list (default: `catalog.entities`).
 - `id_field`: entity identifier field (default: `id`).
 - `lifecycle_field`: record lifecycle field (default: `lifecycle_status`).
@@ -91,12 +88,11 @@ Exclusions are deliberately narrow and path-based. Absolute paths and parent-dir
 
 ## Multi-file declaration adapters
 
-Some catalogue families publish their authoritative declaration across multiple domain indexes or one-record-per-file entity documents. The adapter supports four mutually exclusive selectors:
+Some catalogue families publish their authoritative declaration across multiple domain indexes or one-record-per-file entity documents. The adapter supports three mutually exclusive selectors:
 
 - `path`: one declaration file containing an entity list (default `CATALOG.yaml`).
 - `paths_glob`: multiple declaration files, each containing an entity list at `entities_path`.
 - `records_glob`: multiple files where each file is one entity record; `entities_path` is not used.
-- `paths_from_index`: a root index enumerates the exact declaration files to read. This is preferred where the catalogue owner defines completeness through a root index; unlisted directories are not included.
 
 All matched files must remain within the immutable snapshot. Empty matches and duplicate entity identifiers are errors. Dotted field paths are supported for nested lifecycle values. The configured lifecycle field is read from each declaration row; `admission_field` defaults to `state` and takes precedence when present. Set it to null only when the declaration surface has no separate admission field.
 
@@ -107,7 +103,7 @@ A first-pass inspection of the current public repositories identifies these adap
 | Catalogue | Observed declaration surface | Candidate selector |
 |---|---|---|
 | Information System Components | Domain-level indexes under `entities/v1-alpha/components/*/index.yaml`; each contains `components` rows with `id` and `status`. | `paths_glob`, `entities_path: components`, `lifecycle_field: status` |
-| System Functions | Root index `entities/v1-alpha/index.yaml` enumerates the complete 15 domain indexes; each domain index contains `functions` rows with `id` and `lifecycle_status`. | `paths_from_index: entities/v1-alpha/index.yaml`, `index_entries_path: domains`, `index_file_field: index`, `entities_path: functions`, `lifecycle_field: lifecycle_status`, `admission_field: null` |
+| System Functions | Root index `entities/v1-alpha/index.yaml` enumerates the complete domain indexes; each contains `functions` rows with `id` and `lifecycle_status`. | `paths_from_index: entities/v1-alpha/index.yaml`, `index_entries_path: domains`, `index_file_field: index`, `entities_path: functions`, `lifecycle_field: lifecycle_status`, `admission_field: null` |
 | Concepts | One record per file under `entities/concepts/*.yaml`; records carry `id` and nested `lifecycle.status`. | `records_glob`, `lifecycle_field: lifecycle.status` |
 
 The concepts repository's `reconciliation/target-index.yaml` is a pinned *outbound target snapshot*, not its entity declaration surface; it must not be used as the Concepts entity index.
@@ -121,6 +117,36 @@ Other register rows marked `index: bespoke` require qualification rather than au
 - **Application Components** and **System Functions** have hierarchical indexes; their root indexes describe domains and counts, while the domain indexes carry the entity rows.
 
 These are observed current repository shapes, not ratified owner adapter assignments. Before operational adoption, each catalogue owner must confirm the authoritative surface, lifecycle semantics, pin versions and immutable commit SHAs in the consumer's pin manifest.
+
+
+## Independent lifecycle and approval controls
+
+A catalogue adapter may declare both `lifecycle_field` and `approval_field`. These fields are independent controls and are evaluated conjunctively; approval does not promote or overwrite lifecycle. The optional `admission_field` remains reserved for an authoritative catalogue admission/index state where the owner confirms that it takes precedence over the record lifecycle.
+
+For Integration Interfaces, the owner-confirmed record adapter is:
+
+```yaml
+declaration:
+  records_glob: entities/v1-alpha/interfaces/*/*/interface.yaml
+  id_field: id
+  lifecycle_field: lifecycle_status
+  admission_field: null
+  approval_field: governance.approval_status
+```
+
+The confirmed lifecycle/approval combinations are:
+
+| Lifecycle | Approval status | Conformance | New production references |
+|---|---|---|---|
+| proposed | proposed or under_review | valid | no |
+| planned | approved | valid | no |
+| active | approved | valid | yes |
+| deprecated | approved | valid | no; existing references require migration/continuity handling |
+| retired | approved | valid | no; historical resolution only |
+
+Every other pairing is non-conforming and fails validation. Missing approval status is also non-conforming. The validator records lifecycle and approval separately in temporal evidence, checks the pinned pair for historical eligibility, and assesses the current pair for continued-use revalidation. It does not silently normalise an incompatible pair.
+
+The Integration Interfaces owner confirmation is recorded in `registers/catalog-reference-adoption.yaml`. The observed current source commit is recorded there as evidence, not as a production pin. The catalogue has no published release tag; `v1-alpha` identifies the record layout, not a release. Production preflight remains blocked until the owner approves both the historical pinned version/revision and current version/revision pair.
 
 
 ## Root-index-enumerated declaration adapters

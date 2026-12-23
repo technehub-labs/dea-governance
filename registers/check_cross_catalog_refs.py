@@ -18,6 +18,29 @@ RETIRED = {"retired","deprecated","prohibited","withdrawn"}
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
 EXCLUDED = {".git",".github","__pycache__","research","generated","build","dist"}
 
+def approval_pair_status(lifecycle: str, approval: str | None):
+    """Return (conformant, production_referenceable, explanation).
+
+    Approval is an independent control from lifecycle. Both must be satisfied;
+    approval never upgrades a non-active lifecycle into production eligibility.
+    """
+    lifecycle = str(lifecycle or "").strip().lower()
+    approval = str(approval or "").strip().lower()
+    allowed = {
+        "proposed": {"proposed", "under_review"},
+        "planned": {"approved"},
+        "active": {"approved"},
+        "deprecated": {"approved"},
+        "retired": {"approved"},
+    }
+    if lifecycle not in allowed:
+        return False, False, f"unsupported lifecycle status '{lifecycle}'"
+    if approval not in allowed[lifecycle]:
+        expected = ", ".join(sorted(allowed[lifecycle]))
+        return False, False, f"approval status '{approval or 'missing'}' is incompatible with lifecycle '{lifecycle}' (expected: {expected})"
+    return True, lifecycle == "active" and approval == "approved", None
+
+
 def read_yaml(path: Path):
     with path.open(encoding="utf-8") as f: return yaml.safe_load(f)
 
@@ -120,12 +143,25 @@ def index(path: Path, declaration: dict | None = None):
             if not isinstance(row, dict) or not isinstance(row.get(id_field), str):
                 continue
             normalized = dict(row)
-            try:
-                lifecycle = nested_value(row, admission_field) if admission_field else nested_value(row, lifecycle_field)
-            except ValueError:
-                lifecycle = nested_value(row, lifecycle_field)
+            lifecycle = nested_value(row, lifecycle_field)
             normalized["_xref_lifecycle"] = lifecycle
-            normalized["_xref_state_source"] = admission_field if admission_field and admission_field in row else lifecycle_field
+            normalized["_xref_state_source"] = lifecycle_field
+            if admission_field:
+                try:
+                    admission = nested_value(row, admission_field)
+                except ValueError:
+                    admission = None
+                if admission is not None:
+                    normalized["_xref_lifecycle"] = admission
+                    normalized["_xref_state_source"] = admission_field
+            approval_field = declaration.get("approval_field")
+            normalized["_xref_approval_configured"] = bool(approval_field)
+            if approval_field:
+                try:
+                    normalized["_xref_approval"] = nested_value(row, approval_field)
+                except ValueError:
+                    normalized["_xref_approval"] = None
+                normalized["_xref_approval_source"] = approval_field
             entity_id = row[id_field]
             if entity_id in result:
                 raise ValueError(f"duplicate entity id '{entity_id}' across declaration files")
@@ -232,9 +268,17 @@ def validate(portfolio, manifest, consumer: Path, manifest_path: Path):
         lifecycle=str(pinned.get("_xref_lifecycle",pinned.get("state",pinned.get("lifecycle_status","")))).lower()
         if block["lifecycle_status"].lower()!=lifecycle:
             findings.append(finding("XREF-003","error",f"lifecycle_status mismatch: reference={block['lifecycle_status']} pinned={lifecycle}",source,field,cid,eid))
+        approval = pinned.get("_xref_approval")
+        approval_configured = pinned.get("_xref_approval_configured", False)
+        if approval_configured:
+            pair_ok, pair_production, pair_error = approval_pair_status(lifecycle, approval)
+            if not pair_ok:
+                findings.append(finding("XREF-003","error",pair_error,source,field,cid,eid))
+            elif not pair_production:
+                findings.append(finding("XREF-003","error",f"Pinned lifecycle/approval pair '{lifecycle}/{approval}' is not production-referenceable",source,field,cid,eid))
         if lifecycle in RETIRED:
             findings.append(finding("XREF-002","error",f"Target is {lifecycle} at pinned baseline",source,field,cid,eid))
-        elif lifecycle not in PRODUCTION:
+        elif lifecycle not in PRODUCTION and not approval_configured:
             findings.append(finding("XREF-003","error",f"Pinned lifecycle '{lifecycle}' is not production-referenceable",source,field,cid,eid))
         current=target["current"].get(eid); revalidate=False; assessment="admissible"
         current_state=None
@@ -244,10 +288,19 @@ def validate(portfolio, manifest, consumer: Path, manifest_path: Path):
         else:
             now=str(current.get("_xref_lifecycle",current.get("state",current.get("lifecycle_status","")))).lower()
             current_state=now
+            if current.get("_xref_approval_configured", False):
+                now_approval = current.get("_xref_approval")
+                pair_ok, pair_production, pair_error = approval_pair_status(now, now_approval)
+                if not pair_ok:
+                    revalidate=True; assessment="incompatible_lifecycle_approval"
+                    findings.append(finding("XREF-003","warning",f"Current lifecycle/approval pair requires re-validation: {pair_error}",source,field,cid,eid))
+                elif not pair_production:
+                    revalidate=True; assessment=f"non_production:{now}/{now_approval}"
+                    findings.append(finding("XREF-003","warning",f"Current lifecycle/approval pair '{now}/{now_approval}' is not production-referenceable",source,field,cid,eid))
             if now in RETIRED:
                 revalidate=True; assessment=now
                 findings.append(finding("XREF-002","warning",f"Current target is {now}; continued use requires re-validation",source,field,cid,eid))
-            elif now not in PRODUCTION:
+            elif now not in PRODUCTION and not current.get("_xref_approval_configured", False):
                 revalidate=True; assessment=f"non_production:{now}"
                 findings.append(finding("XREF-003","warning",f"Current lifecycle '{now}' requires continued-use re-validation",source,field,cid,eid))
         drift=(spec["pinned"].get("commit")!=spec["current"].get("commit") or str(spec["pinned"].get("version"))!=str(spec["current"].get("version")))
@@ -258,10 +311,14 @@ def validate(portfolio, manifest, consumer: Path, manifest_path: Path):
             "pinned_version":block["pinned_version"],"pinned_revision":spec["pinned"]["commit"],
             "pinned_authoritative_state":lifecycle,
             "pinned_state_source":pinned.get("_xref_state_source", "lifecycle_status"),
+            "pinned_approval_status":approval,
+            "pinned_approval_source":pinned.get("_xref_approval_source"),
             "current_version":str(spec["current"].get("version", "")),
             "current_revision":spec["current"]["commit"],
             "current_authoritative_state":current_state,
             "current_state_source":current.get("_xref_state_source") if current is not None else None,
+            "current_approval_status":current.get("_xref_approval") if current is not None else None,
+            "current_approval_source":current.get("_xref_approval_source") if current is not None else None,
             "pin_drift":drift,
             "historical_resolution":"resolved","continued_use_assessment":assessment,
             "revalidation_required":revalidate,"rooted_identity_preserved":True})

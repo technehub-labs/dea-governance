@@ -148,6 +148,11 @@ def validate(manifest: dict[str, Any], portfolio: dict[str, Any], manifest_path:
             value = declaration["admission_field"]
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 fail(errors, where, "declaration.admission_field must be a non-empty string or null")
+        if "approval_field" in declaration:
+            value = declaration["approval_field"]
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                fail(errors, where, "declaration.approval_field must be a non-empty dotted path or null")
+
         if declaration.get("paths_from_index"):
             for key in ("index_entries_path", "index_file_field"):
                 value = declaration.get(key, "domains" if key == "index_entries_path" else "index")
