@@ -1,0 +1,140 @@
+schema_version: "1.0.0"
+standard:
+  change_request: CR-024
+  related_proposal: CR-025
+  adoption_state: in_progress
+  operational_pin_manifest: registers/catalog-reference-pins.example.yaml
+  policy:
+    - Repository inspection is observational evidence, not owner confirmation.
+    - No production pin is valid until declaration authority and lifecycle/admission semantics are confirmed.
+    - Version labels and full immutable commit SHAs must be selected from owner-approved revisions.
+    - A missing owner response leaves the catalogue pending; it does not imply rejection or approval.
+
+catalogs:
+  - catalog_id: urn:opendea:catalog:application-components
+    repository: technehub-labs/dea-catalog-application-components
+    adoption_state: awaiting_owner_confirmation
+    owner_evidence:
+      issue: https://github.com/technehub-labs/dea-catalog-application-components/issues/16
+      confirmed_by: null
+      confirmed_at: null
+      evidence: null
+    observed_declaration_candidate:
+      selector: paths_glob
+      paths_glob: entities/v1-alpha/components/*/index.yaml
+      entities_path: components
+      id_field: id
+      lifecycle_field: status
+      admission_field: null
+    pin:
+      pinned_version: null
+      pinned_commit: null
+      current_version: null
+      current_commit: null
+    outstanding:
+      - Confirm authoritative and complete declaration surface.
+      - Confirm identifier and lifecycle field semantics and permitted values.
+      - Confirm whether a separate admission field or rule applies.
+      - Identify owner-approved historical and current revisions.
+
+  - catalog_id: urn:opendea:catalog:concepts
+    repository: technehub-labs/dea-catalog-concepts
+    adoption_state: awaiting_owner_confirmation
+    owner_evidence:
+      issue: https://github.com/technehub-labs/dea-catalog-concepts/issues/11
+      confirmed_by: null
+      confirmed_at: null
+      evidence: null
+    observed_declaration_candidate:
+      selector: records_glob
+      records_glob: entities/concepts/*.yaml
+      id_field: id
+      lifecycle_field: lifecycle.status
+      admission_field: null
+    pin:
+      pinned_version: null
+      pinned_commit: null
+      current_version: null
+      current_commit: null
+    outstanding:
+      - Confirm authoritative and complete record scope.
+      - Confirm identifier and lifecycle semantics and permitted values.
+      - Confirm whether a separate admission rule applies.
+      - Identify owner-approved historical and current revisions.
+      - Do not use reconciliation/target-index.yaml as the entity declaration surface; it is an outbound target snapshot.
+
+  - catalog_id: urn:opendea:catalog:system-functions
+    repository: technehub-labs/dea-catalog-system-functions
+    adoption_state: awaiting_owner_confirmation
+    owner_evidence:
+      issue: https://github.com/technehub-labs/dea-catalog-system-functions/issues/25
+      confirmed_by: null
+      confirmed_at: null
+      evidence: null
+    observed_declaration_candidate:
+      selector: paths_glob
+      paths_glob: entities/v1-alpha/domains/*/index.yaml
+      entities_path: functions
+      id_field: id
+      lifecycle_field: lifecycle_status
+      admission_field: null
+    pin:
+      pinned_version: null
+      pinned_commit: null
+      current_version: null
+      current_commit: null
+    outstanding:
+      - Confirm authoritative and complete declaration surface.
+      - Confirm identifier and lifecycle semantics and permitted values.
+      - Confirm whether a separate admission field or rule applies.
+      - Identify owner-approved historical and current revisions.
+
+  - catalog_id: urn:opendea:catalog:information-system-services
+    repository: technehub-labs/dea-catalog-information-system-services
+    adoption_state: awaiting_owner_confirmation
+    owner_evidence:
+      issue: https://github.com/technehub-labs/dea-catalog-information-system-services/issues/9
+      confirmed_by: null
+      confirmed_at: null
+      evidence: null
+    observed_declaration_candidate:
+      selector: records_glob
+      records_glob: entities/v1-alpha/services/*/*/service.yaml
+      id_field: id
+      lifecycle_field: lifecycle_status
+      admission_field: governance.approval_status
+    pin:
+      pinned_version: null
+      pinned_commit: null
+      current_version: null
+      current_commit: null
+    outstanding:
+      - Confirm authoritative and complete service-record scope.
+      - Confirm identifier and lifecycle semantics and permitted values.
+      - Define approval-status semantics and precedence relative to lifecycle.
+      - Identify owner-approved historical and current revisions.
+
+  - catalog_id: urn:opendea:catalog:integration-interfaces
+    repository: technehub-labs/dea-catalog-integration-interfaces
+    adoption_state: awaiting_owner_confirmation
+    owner_evidence:
+      issue: https://github.com/technehub-labs/dea-catalog-integration-interfaces/issues/11
+      confirmed_by: null
+      confirmed_at: null
+      evidence: null
+    observed_declaration_candidate:
+      selector: records_glob
+      records_glob: entities/v1-alpha/interfaces/*/*/interface.yaml
+      id_field: id
+      lifecycle_field: lifecycle_status
+      admission_field: governance.approval_status
+    pin:
+      pinned_version: null
+      pinned_commit: null
+      current_version: null
+      current_commit: null
+    outstanding:
+      - Confirm authoritative and complete interface-record scope.
+      - Confirm identifier and lifecycle semantics and permitted values.
+      - Define approval-status semantics and precedence relative to lifecycle.
+      - Identify owner-approved historical and current revisions.
