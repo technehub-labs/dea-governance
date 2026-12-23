@@ -17,13 +17,15 @@ def snapshot(path, lifecycle="active", entity="skills:skill-demo", admission_sta
     subprocess.run(["git","-C",str(path),"commit","-qm","snapshot"],check=True)
     return subprocess.check_output(["git","-C",str(path),"rev-parse","HEAD"],text=True).strip()
 
-def setup(tmp_path,pin_state="active",current_state="active"):
+def setup(tmp_path,pin_state="active",current_state="active",referenceable_lifecycle_values=None):
     pin=tmp_path/"pin"; cur=tmp_path/"current"
     ps=snapshot(pin,pin_state); cs=snapshot(cur,current_state)
     portfolio={"catalogs":[{"repo":"dea-catalog-skills","catalog_id":"urn:opendea:catalog:skills"}]}
     manifest={"catalogs":{"urn:opendea:catalog:skills":{"repository":"technehub-labs/dea-catalog-skills",
         "pinned":{"version":"1.0.0","commit":ps,"path":str(pin)},
         "current":{"version":"2.0.0","commit":cs,"path":str(cur)}}}}
+    if referenceable_lifecycle_values is not None:
+        manifest["catalogs"]["urn:opendea:catalog:skills"]["referenceable_lifecycle_values"] = referenceable_lifecycle_values
     consumer=tmp_path/"consumer"; consumer.mkdir()
     return portfolio,manifest,consumer
 
@@ -31,8 +33,8 @@ def block():
     return {"catalog":"urn:opendea:catalog:skills","pinned_version":"1.0.0",
         "entity_id":"skills:skill-demo","lifecycle_status":"active","role":"skill"}
 
-def run(tmp_path,b,pin_state="active",current_state="active"):
-    portfolio,manifest,consumer=setup(tmp_path,pin_state,current_state)
+def run(tmp_path,b,pin_state="active",current_state="active",referenceable_lifecycle_values=None):
+    portfolio,manifest,consumer=setup(tmp_path,pin_state,current_state,referenceable_lifecycle_values)
     (consumer/"artifact.yaml").write_text(yaml.safe_dump({"dependency":{"catalog_ref":b}}))
     mp=tmp_path/"pins.yaml"; mp.write_text(yaml.safe_dump(manifest))
     return validate(portfolio,manifest,consumer,mp)
@@ -520,7 +522,7 @@ def test_paths_from_root_index_rejects_duplicate_domain_path(tmp_path):
 def test_owner_confirmed_admitted_lifecycle_is_production_referenceable(tmp_path):
     b = block()
     b["lifecycle_status"] = "admitted"
-    report = run(tmp_path, b, pin_state="admitted", current_state="admitted")
+    report = run(tmp_path, b, pin_state="admitted", current_state="admitted", referenceable_lifecycle_values=["admitted"])
     assert report["summary"]["errors"] == 0
     assert report["references"][0]["pinned_authoritative_state"] == "admitted"
     assert report["references"][0]["current_authoritative_state"] == "admitted"
@@ -529,6 +531,6 @@ def test_owner_confirmed_admitted_lifecycle_is_production_referenceable(tmp_path
 def test_candidate_lifecycle_is_not_production_referenceable(tmp_path):
     b = block()
     b["lifecycle_status"] = "candidate"
-    report = run(tmp_path, b, pin_state="candidate", current_state="candidate")
+    report = run(tmp_path, b, pin_state="candidate", current_state="candidate", referenceable_lifecycle_values=["admitted"])
     assert report["summary"]["errors"] > 0
     assert any(x["rule"] == "XREF-003" for x in report["findings"])
