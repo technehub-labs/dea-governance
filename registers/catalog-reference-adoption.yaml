@@ -406,6 +406,58 @@ catalogs:
         relationship_direction: >-
           Concept-owned, one-way defines relationship; no target-side
           back-reference, reverse index or runtime lookup.
+      - consumer_repository: technehub-labs/dea-catalog-business-processes
+        pull_request: https://github.com/technehub-labs/dea-catalog-business-processes/pull/265
+        merged_commit: 935a3a76027857e5d83e9ca7a796c185fd60f3da
+        workflow:
+          run_id: 51554154856
+          url: https://github.com/technehub-labs/dea-catalog-business-processes/actions/runs/51554154856
+          conclusion: success
+          job: cr-024
+          job_id: 159333146859
+        validation:
+          result: passed
+          consumer_scan:
+            references: 0
+            findings: 0
+            errors: 0
+            warnings: 0
+          source_audit:
+            canonical_l2_records: 145
+            admitted_l2_records: 0
+            realizes_relationships: 1
+            legacy_unqualified_relationships: 1
+            cr024_catalog_refs: 0
+            ineligible_sources_with_catalog_ref: 0
+          controlled_fixture:
+            references: 1
+            findings: 0
+            errors: 0
+            warnings: 0
+            target_entity: capabilities:capability-customer-management-f3n8wb
+            target_lifecycle: active
+            interpretation: >-
+              Controlled fixture only; it verifies one active Business
+              Capability resolution and is not a production Process record.
+          interpretation: >-
+            Post-merge production scan is clean and contains no CR-024
+            catalog_ref references. The source audit found 145 canonical L2
+            records, none admitted, and one legacy realizes relationship
+            without a CR-024 envelope. That legacy relationship remains
+            unqualified and is not counted as adoption. The controlled fixture
+            passed independently; it is test evidence, not production adoption.
+        snapshot:
+          target_catalog: urn:opendea:catalog:business-capabilities
+          pinned_version: git-079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+          pinned_commit: 079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+          current_version: git-079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+          current_commit: 079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+          checkout_verified: true
+        artifact:
+          id: 17754697262
+          name: cr024-business-processes-consumer-acceptance
+          url: https://github.com/technehub-labs/dea-catalog-business-processes/actions/runs/51554154856/artifacts/17754697262
+          sha256: 16fe0928a0c32f3f5cbee554852cfc8e66f43f7022e20cc97d318ae81cc14983
     outstanding:
       - A later current comparison revision requires a new owner-approved label and immutable SHA.
 

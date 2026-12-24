@@ -262,3 +262,68 @@ post_merge_consumer_adoptions:
       name: cr024-system-functions-consumer-acceptance
       url: https://github.com/technehub-labs/dea-catalog-application-components/actions/runs/51265651336/artifacts/17634316595
       sha256: df100470f68a4be71d1649f776baf3140a8b2e692d153e2477f48caf8096d91a
+
+  business_capabilities_consumed_by_business_processes:
+    consumer_repository: technehub-labs/dea-catalog-business-processes
+    pull_request: https://github.com/technehub-labs/dea-catalog-business-processes/pull/265
+    merged_commit: 935a3a76027857e5d83e9ca7a796c185fd60f3da
+    owner_confirmation: https://github.com/technehub-labs/dea-catalog-business-processes/issues/264#issuecomment-8016400599
+    workflow:
+      run_id: 51554154856
+      url: https://github.com/technehub-labs/dea-catalog-business-processes/actions/runs/51554154856
+      conclusion: success
+      job: cr-024
+      job_id: 159333146859
+    source_audit:
+      canonical_l2_records: 145
+      admitted_l2_records: 0
+      realizes_relationships: 1
+      legacy_unqualified_relationships: 1
+      cr024_catalog_refs: 0
+      ineligible_sources_with_catalog_ref: 0
+      interpretation: >-
+        The canonical source selector found 145 L2 Process records, none
+        admitted for production reference use. One legacy realizes
+        relationship was retained as unqualified because it has no CR-024
+        catalog_ref envelope. No canonical records were rewritten.
+    production_consumer_scan:
+      references: 0
+      findings: 0
+      errors: 0
+      warnings: 0
+      interpretation: >-
+        The clean zero-reference scan confirms the consumer pin configuration,
+        snapshot preparation and absence of malformed CR-024 production
+        references. It does not establish production adoption.
+    controlled_fixture:
+      fixture: fixtures/cr024-business-capabilities/consumer.yaml
+      target_catalog: urn:opendea:catalog:business-capabilities
+      target_entity: capabilities:capability-customer-management-f3n8wb
+      references: 1
+      findings: 0
+      errors: 0
+      warnings: 0
+      lifecycle: active
+      interpretation: >-
+        The controlled acceptance fixture resolved one active Business
+        Capability without findings, errors or warnings. This is test evidence,
+        not a production Process record or production adoption.
+    target_snapshot:
+      repository: technehub-labs/dea-catalog-business-capabilities
+      owner_approval: https://github.com/technehub-labs/dea-catalog-business-capabilities/issues/130#issuecomment-7984780771
+      pinned:
+        label: git-079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+        commit: 079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+        checkout_verified: true
+      current:
+        label: git-079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+        commit: 079b5a1a2b5cb9b02b9c6e203e1d500cf2243478
+        checkout_verified: true
+      interpretation: >-
+        Same-revision owner-approved bootstrap pair. The git-<SHA> label is
+        governance traceability, not a release, tag or semantic version.
+    artifact:
+      id: 17754697262
+      name: cr024-business-processes-consumer-acceptance
+      url: https://github.com/technehub-labs/dea-catalog-business-processes/actions/runs/51554154856/artifacts/17754697262
+      sha256: 16fe0928a0c32f3f5cbee554852cfc8e66f43f7022e20cc97d318ae81cc14983
