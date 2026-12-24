@@ -598,5 +598,49 @@ catalogs:
         The CR-MET-025 baseline contains 4,407 admitted and 26 candidate
         records. Later current revisions require a new owner-approved
         immutable SHA; the historical baseline remains fixed.
+    consumer_adoptions:
+      - consumer_repository: technehub-labs/dea-catalog-value-streams
+        pull_request: https://github.com/technehub-labs/dea-catalog-value-streams/pull/23
+        merged_commit: 3a82f6c9c486163786aa62d160b08a3b492cb873
+        workflow:
+          run_id: 51481086181
+          url: https://github.com/technehub-labs/dea-catalog-value-streams/actions/runs/51481086181
+          conclusion: success
+          job: metrics-reference-qualification
+          job_id: 159093546994
+        validation:
+          result: passed
+          references: 41
+          source_records: 32
+          distinct_target_ids: 35
+          findings: 0
+          errors: 0
+          warnings: 0
+          target_lifecycle: admitted
+          pinned_commit: 998808e4f2e614a28c907c88c383abc40e226476
+          current_commit: 998808e4f2e614a28c907c88c383abc40e226476
+          pin_drift: false
+          revalidation_required: false
+          rooted_identity_preserved: true
+          interpretation: >-
+            The Value Streams consumer converted all 41 existing legacy metric
+            references across 32 authoritative ValueStream records into exact
+            CR-024 catalog_ref blocks. The complete acceptance set resolved
+            against the owner-approved Metrics snapshot with zero findings,
+            errors or warnings. No new metric identities or reverse references
+            were created; the existing 41 reference instances and 35 distinct
+            metric identifiers were preserved.
+        snapshot:
+          target_catalog: urn:opendea:catalog:metrics
+          pinned_version: snapshot-2026-12-23
+          pinned_commit: 998808e4f2e614a28c907c88c383abc40e226476
+          current_version: snapshot-2026-12-23
+          current_commit: 998808e4f2e614a28c907c88c383abc40e226476
+          checkout_verified: true
+        artifact:
+          id: 17724054677
+          name: cr024-value-stream-metrics-qualification
+          url: https://github.com/technehub-labs/dea-catalog-value-streams/actions/runs/51481086181/artifacts/17724054677
+          sha256: 3d74a7eee3da04da4c8d37bf088d4c4f0eaf96075428817a46e903ecedb642a9
     outstanding:
       - A later current comparison revision requires a new owner-approved traceability label and immutable SHA.
