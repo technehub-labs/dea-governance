@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### CR-026: Register measurement runtime catalogue
+
+Adds `dea-catalog-measurements` to the CR-013 catalogue portfolio register
+with its four OpenDEAM-allocated runtime entities. Records the repository as
+`skeleton` with zero canonical records; registration does not promote the
+root-model lifecycle or claim runtime admission, pointer projection or
+metamodel binding completion. Advances the register to v14 (2026-12-24).
+
 All notable changes to this repository are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
