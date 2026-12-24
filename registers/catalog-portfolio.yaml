@@ -23,8 +23,8 @@
 #   visibility:      public | private; private repositories returning API
 #                    403/404 are unverifiable without access, not proven absent
 
-register_version: 13
-snapshot_date: '2026-12-06'
+register_version: 14
+snapshot_date: '2026-12-24'
 ratified_by: CR-013
 
 catalogs:
@@ -413,6 +413,19 @@ catalogs:
     canonical_count: 8
     ratified: '2026-11-02'
     notes: Created + populated 2026-11-02 (CR-KA-CAT-01/02). Completes the dea:Information family coverage.
+  - repo: dea-catalog-measurements
+    catalog_id: urn:opendea:catalog:measurements
+    entities: [dea:Measurement, dea:MeasurementObservation, dea:Baseline, dea:PerformanceTarget]
+    state: skeleton
+    canonical_count: 0
+    ratified: '2026-12-24'
+    notes: >-
+      Registered under CR-026 following repository creation and the merged
+      OpenDEAM CR-AR-FMWK-21 allocation (v0.9.4 model). The repository scaffold
+      and immutable-event projection receiver are merged; no runtime records
+      are admitted. The generated consumer pointer and metamodel catalog_repo
+      bindings remain pending the published root-model release and downstream
+      conformance sequence. Root-model entity lifecycle remains planned.
   - repo: dea-catalog-metrics
     catalog_id: urn:opendea:catalog:metrics
     entities: [dea:PerformanceMetric]
