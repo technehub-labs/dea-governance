@@ -327,3 +327,55 @@ post_merge_consumer_adoptions:
       name: cr024-business-processes-consumer-acceptance
       url: https://github.com/technehub-labs/dea-catalog-business-processes/actions/runs/51554154856/artifacts/17754697262
       sha256: 16fe0928a0c32f3f5cbee554852cfc8e66f43f7022e20cc97d318ae81cc14983
+
+  metrics_consumed_by_value_streams:
+    consumer_repository: technehub-labs/dea-catalog-value-streams
+    pull_request: https://github.com/technehub-labs/dea-catalog-value-streams/pull/23
+    merged_commit: 3a82f6c9c486163786aa62d160b08a3b492cb873
+    workflows:
+      validate_allocation:
+        run_id: 51481086572
+        url: https://github.com/technehub-labs/dea-catalog-value-streams/actions/runs/51481086572
+        conclusion: success
+      validate_entries:
+        run_id: 51481086106
+        url: https://github.com/technehub-labs/dea-catalog-value-streams/actions/runs/51481086106
+        conclusion: success
+      catalog_conformance:
+        run_id: 51481086019
+        url: https://github.com/technehub-labs/dea-catalog-value-streams/actions/runs/51481086019
+        conclusion: success
+      metrics_reference_qualification:
+        run_id: 51481086181
+        url: https://github.com/technehub-labs/dea-catalog-value-streams/actions/runs/51481086181
+        conclusion: success
+        job: metrics-reference-qualification
+        job_id: 159093546994
+    qualification:
+      result: passed
+      value_stream_records: 111
+      source_records_with_metric_refs: 32
+      reference_instances: 41
+      distinct_metric_ids: 35
+      findings: 0
+      errors: 0
+      warnings: 0
+      all_targets_lifecycle: admitted
+      pinned_commit: 998808e4f2e614a28c907c88c383abc40e226476
+      current_commit: 998808e4f2e614a28c907c88c383abc40e226476
+      pin_drift: false
+      revalidation_required: false
+      rooted_identity_preserved: true
+      interpretation: >-
+        The complete 41-reference source-artifact/target-pair set passed the
+        central CR-024 validator against the exact owner-approved historical
+        and current Metrics snapshot. All targets were admitted; no findings,
+        errors or warnings were emitted. All 41 references preserve rooted
+        identity and require no revalidation at this same-revision bootstrap
+        baseline. This is the Value Streams consumer qualification, not a
+        claim that any other consumer population is implicitly qualified.
+    artifact:
+      id: 17724054677
+      name: cr024-value-stream-metrics-qualification
+      url: https://github.com/technehub-labs/dea-catalog-value-streams/actions/runs/51481086181/artifacts/17724054677
+      sha256: 3d74a7eee3da04da4c8d37bf088d4c4f0eaf96075428817a46e903ecedb642a9
