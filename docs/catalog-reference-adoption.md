@@ -23,6 +23,7 @@ The machine-readable register is `registers/catalog-reference-adoption.yaml`. It
 | Concepts | [Issue #11](https://github.com/technehub-labs/dea-catalog-concepts/issues/11) | Record-per-file; `id`; `lifecycle.status` | Awaiting owner confirmation |
 | System Functions | [Issue #25](https://github.com/technehub-labs/dea-catalog-system-functions/issues/25) | Root index enumerates domain indexes; `functions[].id`; `lifecycle_status`; no separate admission field | **Owner confirmed 2026-12-23** |
 | Information System Services | [Issue #9](https://github.com/technehub-labs/dea-catalog-information-system-services/issues/9) | Record-per-file; `id`; `lifecycle_status`; `governance.approval_status` | Awaiting owner confirmation |
+| Business Processes | [Issue #264](https://github.com/technehub-labs/dea-catalog-business-processes/issues/264) | L2 Process records; `id`; `type: Process`; `lifecycle_status`; admission provenance in `metadata` | **Owner confirmed 2026-12-25** |
 | Integration Interfaces | [Issue #11](https://github.com/technehub-labs/dea-catalog-integration-interfaces/issues/11) | Record-per-file; `id`; `lifecycle_status`; `governance.approval_status` | Awaiting owner confirmation |
 
 These are candidate shapes observed in repository trees, not ratified adapter assignments. The issue threads are the evidence collection points. A lack of maintainer response is recorded as pending, not treated as approval.
