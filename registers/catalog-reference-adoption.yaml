@@ -407,6 +407,37 @@ catalogs:
           Concept-owned, one-way defines relationship; no target-side
           back-reference, reverse index or runtime lookup.
       - consumer_repository: technehub-labs/dea-catalog-business-processes
+        owner_confirmation:
+          issue: https://github.com/technehub-labs/dea-catalog-business-processes/issues/264
+          confirmed_by: emmanuel-a-otchere
+          confirmed_at: '2026-12-25'
+          evidence: https://github.com/technehub-labs/dea-catalog-business-processes/issues/264#issuecomment-8058775621
+        confirmed_declaration:
+          records_glob: entities/v1-alpha/**/processes-process-*.yaml
+          id_field: id
+          id_namespace: processes:
+          type_field: type
+          type_value: Process
+          lifecycle_field: lifecycle_status
+          admission_evidence:
+            established_by: metadata.established_by
+            change_history: metadata.change_history
+          relationship:
+            collection: relationships
+            relationship_type: realizes
+            target_field: target
+            identity_scope_field: identity_scope
+            identity_scope: dea-catalog-business-capabilities
+          excluded_entity_types: [Activity, Task, ProcessContext, ProcessGroup]
+        source_snapshot:
+          pinned_version: git-fa93a741f915992901ab646e2c029e215ec64ce3
+          pinned_commit: fa93a741f915992901ab646e2c029e215ec64ce3
+          current_version: git-fa93a741f915992901ab646e2c029e215ec64ce3
+          current_commit: fa93a741f915992901ab646e2c029e215ec64ce3
+          comparison_basis: owner-approved same-revision bootstrap baseline
+          version_label_semantics: >-
+            Governance traceability label for the exact source Git snapshot;
+            not a catalogue release, Git tag or semantic version.
         pull_request: https://github.com/technehub-labs/dea-catalog-business-processes/pull/265
         merged_commit: 935a3a76027857e5d83e9ca7a796c185fd60f3da
         workflow:
