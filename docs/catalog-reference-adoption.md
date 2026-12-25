@@ -26,7 +26,7 @@ The machine-readable register is `registers/catalog-reference-adoption.yaml`. It
 | Business Processes | [Issue #264](https://github.com/technehub-labs/dea-catalog-business-processes/issues/264) | L2 Process records; `id`; `type: Process`; `lifecycle_status`; admission provenance in `metadata` | **Owner confirmed 2026-12-25** |
 | Integration Interfaces | [Issue #11](https://github.com/technehub-labs/dea-catalog-integration-interfaces/issues/11) | Record-per-file; `id`; `lifecycle_status`; `governance.approval_status` | Awaiting owner confirmation |
 
-These are candidate shapes observed in repository trees, not ratified adapter assignments. The issue threads are the evidence collection points. A lack of maintainer response is recorded as pending, not treated as approval.
+Rows marked **Owner confirmed** record the declaration surface and semantics approved in the linked owner decision thread. Rows marked **Awaiting owner confirmation** remain observational candidate shapes only; they are not ratified adapter assignments. A lack of maintainer response is recorded as pending, not treated as approval.
 
 ## Pin and evidence rules
 
