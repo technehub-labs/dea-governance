@@ -415,7 +415,7 @@ catalogs:
         confirmed_declaration:
           records_glob: entities/v1-alpha/**/processes-process-*.yaml
           id_field: id
-          id_namespace: processes:
+          id_namespace: "processes:"
           type_field: type
           type_value: Process
           lifecycle_field: lifecycle_status
