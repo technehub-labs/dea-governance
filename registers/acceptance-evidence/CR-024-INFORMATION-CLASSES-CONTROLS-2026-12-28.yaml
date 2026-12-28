@@ -1,0 +1,73 @@
+schema_version: "1.0.0"
+acceptance_id: CR-024-INFORMATION-CLASSES-CONTROLS-2026-12-28
+scope: information-classes-to-controls
+result: passed
+owner_confirmations:
+  information_classes:
+    issue: https://github.com/technehub-labs/dea-catalog-information-classes/issues/19
+    evidence: https://github.com/technehub-labs/dea-catalog-information-classes/issues/19#issuecomment-8135908230
+    confirmed_at: '2026-12-28'
+  controls:
+    issue: https://github.com/technehub-labs/dea-catalog-controls/issues/3
+    evidence: https://github.com/technehub-labs/dea-catalog-controls/issues/3#issuecomment-8135908619
+    confirmed_at: '2026-12-28'
+source:
+  repository: technehub-labs/dea-catalog-information-classes
+  baseline_commit: 46cc6db7c6b0d1fe6d165c81a784af8caab637ea
+  adoption_pull_request: https://github.com/technehub-labs/dea-catalog-information-classes/pull/20
+  merged_commit: 95b2c47a65f4d0c517aef05b1a376dc1b8867746
+  source_records: 8
+  relationship_collection: mandated_controls
+  relationship_instances: 27
+  distinct_target_ids: 20
+target:
+  repository: technehub-labs/dea-catalog-controls
+  pinned:
+    label: git-43664b432bc44f81b67a2649ec25fa220b254e05
+    commit: 43664b432bc44f81b67a2649ec25fa220b254e05
+    checkout_verified: true
+  current:
+    label: git-43664b432bc44f81b67a2649ec25fa220b254e05
+    commit: 43664b432bc44f81b67a2649ec25fa220b254e05
+    checkout_verified: true
+  canonical_records: 20
+  lifecycle:
+    active: 20
+    other: 0
+execution:
+  consumer_workflow:
+    run_id: 52208705551
+    url: https://github.com/technehub-labs/dea-catalog-information-classes/actions/runs/52208705551
+    conclusion: success
+    job: controls-reference-qualification
+    job_id: 161447207623
+  allocation_workflow:
+    run_id: 52208706233
+    url: https://github.com/technehub-labs/dea-catalog-information-classes/actions/runs/52208706233
+    conclusion: success
+  catalogue_workflow:
+    run_id: 52208705588
+    url: https://github.com/technehub-labs/dea-catalog-information-classes/actions/runs/52208705588
+    conclusion: success
+validation:
+  references: 27
+  resolved: 27
+  unresolved: 0
+  findings: 0
+  errors: 0
+  warnings: 0
+  pin_drift: false
+  revalidation_required: false
+  rooted_identity_preserved: true
+  relationship_instances_preserved: true
+  obligation_text_preserved: true
+  reverse_references_created: false
+interpretation: >-
+  All 27 existing InformationClass-owned Control references across eight
+  canonical source records resolved to 20 distinct active Controls at both
+  exact owner-approved immutable anchors. The consumer qualification,
+  allocation and catalogue workflows passed on the merge commit. The
+  historical and current target anchors intentionally share the same
+  owner-approved bootstrap SHA; future current advancement requires a
+  separate owner decision. The Controls catalogue remains target-only and
+  contains no reverse references.

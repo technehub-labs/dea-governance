@@ -178,6 +178,28 @@ catalogs:
       commit: 998808e4f2e614a28c907c88c383abc40e226476
       path: snapshots/performance-metrics-current
 
+  urn:opendea:catalog:controls:
+    repository: technehub-labs/dea-catalog-controls
+    owner_confirmation:
+      status: confirmed
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-28'
+      evidence: https://github.com/technehub-labs/dea-catalog-controls/issues/3#issuecomment-8135908619
+    declaration:
+      records_glob: entities/v1-alpha/dea:control-*/dea:control-*.yaml
+      id_field: id
+      lifecycle_field: lifecycle_status
+      admission_field: null
+      approval_field: null
+    pinned:
+      version: git-43664b432bc44f81b67a2649ec25fa220b254e05
+      commit: 43664b432bc44f81b67a2649ec25fa220b254e05
+      path: snapshots/controls-pinned
+    current:
+      version: git-43664b432bc44f81b67a2649ec25fa220b254e05
+      commit: 43664b432bc44f81b67a2649ec25fa220b254e05
+      path: snapshots/controls-current
+
 source_scan:
   extensions: [".yaml", ".yml"]
   exclude_paths: []
