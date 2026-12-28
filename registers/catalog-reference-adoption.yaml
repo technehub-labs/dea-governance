@@ -675,3 +675,127 @@ catalogs:
           sha256: 3d74a7eee3da04da4c8d37bf088d4c4f0eaf96075428817a46e903ecedb642a9
     outstanding:
       - A later current comparison revision requires a new owner-approved traceability label and immutable SHA.
+
+  - catalog_id: urn:opendea:catalog:controls
+    repository: technehub-labs/dea-catalog-controls
+    adoption_state: owner_confirmed
+    owner_evidence:
+      issue: https://github.com/technehub-labs/dea-catalog-controls/issues/3
+      confirmed_by: emmanuel-a-otchere
+      confirmed_at: '2026-12-28'
+      evidence: https://github.com/technehub-labs/dea-catalog-controls/issues/3#issuecomment-8135908619
+    confirmed_declaration:
+      records_glob: entities/v1-alpha/dea:control-*/dea:control-*.yaml
+      id_field: id
+      lifecycle_field: lifecycle_status
+      admission_field: null
+      approval_field: null
+    lifecycle_policy:
+      active: eligible_for_new_references_subject_to_cr024_gates
+      all_other_values: not_referenceable_fail_closed
+    source_observation:
+      branch: main
+      commit: 43664b432bc44f81b67a2649ec25fa220b254e05
+      observed_at: '2026-12-28'
+      release_tag: null
+      version_label: git-43664b432bc44f81b67a2649ec25fa220b254e05
+      note: >-
+        Owner-confirmed immutable Controls target baseline. The full-SHA label
+        is governance traceability, not a published release, Git tag or
+        semantic version.
+    baseline_decision:
+      mode: bootstrap_same_revision
+      rationale: >-
+        The owner explicitly approved this exact immutable Controls revision
+        for both historical and current comparison views. The historical pin
+        remains immutable; a later current comparison revision requires
+        separate owner approval.
+    pin_status: approved_bootstrap_baseline
+    pin:
+      pinned_version: git-43664b432bc44f81b67a2649ec25fa220b254e05
+      pinned_commit: 43664b432bc44f81b67a2649ec25fa220b254e05
+      current_version: git-43664b432bc44f81b67a2649ec25fa220b254e05
+      current_commit: 43664b432bc44f81b67a2649ec25fa220b254e05
+    pin_approval:
+      approved_by: emmanuel-a-otchere
+      approved_at: '2026-12-28'
+      evidence: https://github.com/technehub-labs/dea-catalog-controls/issues/3#issuecomment-8135908619
+      version_label_semantics: >-
+        Governance traceability label for the exact immutable Git snapshot;
+        not a published catalogue release, semantic version or Git tag.
+      comparison_basis: >-
+        Owner-approved same-revision bootstrap pair. Historical and current
+        intentionally resolve to the same full SHA; move current only after
+        separate explicit owner approval.
+    adoption_notes:
+      - >-
+        The target catalogue contains 20 canonical Control records at the
+        approved snapshot. All 20 were inspected and have lifecycle_status
+        active. There is no separate admission or approval field.
+      - >-
+        The Information Classes consumer's source-owned mandated_controls
+        relationships point one-way to this target catalogue. The Controls
+        catalogue owns no reverse references or back-reference index.
+    acceptance_evidence: registers/acceptance-evidence/CR-024-INFORMATION-CLASSES-CONTROLS-2026-12-28.yaml
+    consumer_adoptions:
+      - consumer_repository: technehub-labs/dea-catalog-information-classes
+        owner_confirmation:
+          issue: https://github.com/technehub-labs/dea-catalog-information-classes/issues/19
+          confirmed_by: emmanuel-a-otchere
+          confirmed_at: '2026-12-28'
+          evidence: https://github.com/technehub-labs/dea-catalog-information-classes/issues/19#issuecomment-8135908230
+        source_declaration:
+          records_glob: entities/v1-alpha/*/*.yaml
+          id_field: id
+          lifecycle_field: lifecycle_status
+          approval_field: governance.approval_status
+          admission_evidence: metadata.established_by
+          relationship_collection: mandated_controls
+          relationship_target_field: catalog_ref.entity_id
+          relationship_direction: InformationClass-to-Control-one-way
+        source_baseline:
+          commit: 46cc6db7c6b0d1fe6d165c81a784af8caab637ea
+          comparison_basis: owner-approved immutable pre-adoption source snapshot
+        pull_request: https://github.com/technehub-labs/dea-catalog-information-classes/pull/20
+        merged_commit: 95b2c47a65f4d0c517aef05b1a376dc1b8867746
+        merged_at: '2026-12-28T02:20:08Z'
+        workflow:
+          run_id: 52208705551
+          url: https://github.com/technehub-labs/dea-catalog-information-classes/actions/runs/52208705551
+          conclusion: success
+          job: controls-reference-qualification
+          job_id: 161447207623
+        validation:
+          result: passed
+          references: 27
+          source_records: 8
+          distinct_target_ids: 20
+          findings: 0
+          errors: 0
+          warnings: 0
+          target_lifecycle: active
+          pinned_commit: 43664b432bc44f81b67a2649ec25fa220b254e05
+          current_commit: 43664b432bc44f81b67a2649ec25fa220b254e05
+          pin_drift: false
+          revalidation_required: false
+          rooted_identity_preserved: true
+          interpretation: >-
+            All 27 existing InformationClass-owned mandated_controls
+            relationships across eight authoritative source records were
+            converted to exact CR-024 five-field catalog_ref envelopes. All
+            20 distinct Control identities resolved at both owner-approved
+            immutable anchors with active lifecycle and zero findings,
+            errors or warnings. Existing obligation text and relationship
+            instances were preserved; no Controls-side back-reference was
+            introduced.
+        snapshot:
+          target_catalog: urn:opendea:catalog:controls
+          pinned_version: git-43664b432bc44f81b67a2649ec25fa220b254e05
+          pinned_commit: 43664b432bc44f81b67a2649ec25fa220b254e05
+          current_version: git-43664b432bc44f81b67a2649ec25fa220b254e05
+          current_commit: 43664b432bc44f81b67a2649ec25fa220b254e05
+          checkout_verified: true
+        artifact:
+          id: 18014430594
+          name: cr024-information-classes-controls-qualification
+          url: https://github.com/technehub-labs/dea-catalog-information-classes/actions/runs/52208705551
