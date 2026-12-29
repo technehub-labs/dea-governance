@@ -23,9 +23,9 @@
 #   visibility:      public | private; private repositories returning API
 #                    403/404 are unverifiable without access, not proven absent
 
-register_version: 14
-snapshot_date: '2026-12-24'
-ratified_by: CR-013
+register_version: 15
+snapshot_date: '2026-12-29'
+ratified_by: CR-027
 
 catalogs:
   - repo: dea-catalog-actors
@@ -216,6 +216,21 @@ catalogs:
     state: skeleton
     canonical_count: 0
     ratified: '2026-10-30'
+  - repo: dea-catalog-ecosystem-actors
+    catalog_id: urn:opendea:catalog:ecosystem-actors
+    entities: [dea:entity-ecosystem-actor]
+    state: skeleton
+    canonical_count: 0
+    ratified: '2026-12-29'
+    notes: >-
+      Registered under CR-027 after root-model allocation CR-AR-FMWK-22
+      (OpenDEAM v0.9.5, commit 07f11ff358453f155300a21047746c07d594213e)
+      and catalogue foundation CR-EA-CAT-01 / receiver conformance
+      CR-EA-CAT-02 (merged PR #1 / #2). The receiver pins OpenDEAM v0.9.5,
+      dea-metamodel v1.0.0 and dea-metaframework v2.8.0. Empty catalogue
+      verified at merge; zero canonical records. Root-model lifecycle remains
+      planned; portfolio state skeleton is an observational repository posture,
+      not a lifecycle promotion. No record admission or Party association.
   - repo: dea-catalog-ecosystem-platforms
     catalog_id: urn:opendea:catalog:ecosystem-platforms
     foundation: kit landed 2026-11-02 (ECP-CAT-01; waves 2-3 of the advancement programme)

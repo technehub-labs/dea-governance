@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### CR-027: EcosystemActor catalogue portfolio registration
+
+Registers `dea-catalog-ecosystem-actors` as `urn:opendea:catalog:ecosystem-actors`,
+allocated to `dea:entity-ecosystem-actor`, with observed portfolio state
+`skeleton` and zero canonical records. Registration follows the published
+OpenDEAM v0.9.5 allocation and merged CR-EA-CAT-01/02 catalogue foundation and
+receiver conformance. The root-model lifecycle remains `planned`; no records,
+Party associations, or migration are authorized. Advances the portfolio
+register from v14 to v15 (2026-12-29).
+
 ### CR-026: Register measurement runtime catalogue
 
 Adds `dea-catalog-measurements` to the CR-013 catalogue portfolio register
